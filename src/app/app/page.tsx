@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
+// Strona zależy od zalogowanego użytkownika, więc nawigacja do niej nie może być natychmiastowa.
+export const instant = false;
+
 export default async function AppHome() {
   const supabase = await createClient();
   const {

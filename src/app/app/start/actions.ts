@@ -44,7 +44,9 @@ export async function createProfile(_prev: StartState, formData: FormData): Prom
     if (error.code === "23505") {
       return { ...raw, error: "Ten nick jest już zajęty. Spróbuj innego." };
     }
-    return { ...raw, error: "Nie udało się zapisać profilu. Spróbuj ponownie." };
+    console.error("[createProfile] Supabase error:", error);
+    const details = process.env.NODE_ENV === "development" ? ` (${error.code}: ${error.message})` : "";
+    return { ...raw, error: `Nie udało się zapisać profilu. Spróbuj ponownie.${details}` };
   }
 
   redirect("/app");

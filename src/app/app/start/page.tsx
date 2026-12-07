@@ -1,5 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+
+// Strona zależy od zalogowanego użytkownika, więc nawigacja do niej nie może być natychmiastowa.
+export const instant = false;
 import { StartForm } from "./start-form";
 
 export default async function StartPage() {
