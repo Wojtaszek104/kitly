@@ -34,8 +34,13 @@ export default async function AppHome() {
         <div className="rounded-2xl bg-white p-4">
           <p className="text-xs font-semibold text-[#5E5E6B]">Twój link</p>
           <p className="mt-1 text-base font-semibold">kitly.pl/@{profile.handle}</p>
-          <p className="mt-2 text-xs text-[#5E5E6B]">Kreator media kitu pojawi się tu w następnym kroku.</p>
         </div>
+        <a
+          href="/app/edytor"
+          className="flex h-12 items-center justify-center rounded-xl bg-[#4F46E5] font-semibold text-white"
+        >
+          Edytuj media kit
+        </a>
         <form action={signOut}>
           <button className="h-11 rounded-xl border border-[#DCDCE3] bg-white px-4 font-semibold">Wyloguj</button>
         </form>
