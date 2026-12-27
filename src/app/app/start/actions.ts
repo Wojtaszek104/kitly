@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/session";
 import { handleSchema, isReserved } from "@/lib/handle";
 
 export type StartState = { error?: string; handle?: string; displayName?: string };
@@ -27,11 +27,7 @@ export async function createProfile(_prev: StartState, formData: FormData): Prom
     return { ...raw, error: "Ten nick jest zarezerwowany. Wybierz inny." };
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { supabase, user } = await requireUser();
 
   const { error } = await supabase.from("profiles").insert({
     id: user.id,
@@ -50,4 +46,31 @@ export async function createProfile(_prev: StartState, formData: FormData): Prom
   }
 
   redirect("/app/edytor");
+}
+
+export type CompanyState = { error?: string };
+
+const companySchema = z.object({
+  kind: z.enum(["company", "agency"]),
+  name: z.string().trim().min(2, "Podaj nazwę firmy (min. 2 znaki).").max(80),
+  city: z.string().trim().max(60),
+});
+
+export async function createCompany(_prev: CompanyState, fd: FormData): Promise<CompanyState> {
+  const parsed = companySchema.safeParse({
+    kind: fd.get("kind"),
+    name: fd.get("name") ?? "",
+    city: fd.get("city") ?? "",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Sprawdź dane." };
+
+  const { supabase } = await requireUser();
+  const { kind, name, city } = parsed.data;
+  const { error } = await supabase.rpc("create_company", { p_kind: kind, p_name: name, p_city: city });
+  if (error) {
+    if (error.message.includes("account_exists")) redirect("/app");
+    console.error("[createCompany] Supabase error:", error);
+    return { error: "Nie udało się założyć konta firmy. Spróbuj ponownie." };
+  }
+  redirect("/app/wspolprace");
 }

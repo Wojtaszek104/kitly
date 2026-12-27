@@ -196,6 +196,9 @@ export default function Home() {
             <a href="#pytania" className="py-2 hover:underline">
               Pytania
             </a>
+            <Link href="/rejestracja?typ=firma" className="py-2 hover:underline">
+              Konto dla firmy lub agencji
+            </Link>
             <Link href="/login" className="py-2 hover:underline">
               Zaloguj się
             </Link>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { AccountTypePicker, type AccountType } from "@/components/auth/account-type-picker";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -21,7 +22,10 @@ function friendlyError(code: string | undefined) {
   return "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.";
 }
 
-export function AuthForm({ mode, nick, linkError }: { mode: Mode; nick?: string; linkError?: boolean }) {
+type Props = { mode: Mode; nick?: string; linkError?: boolean; initialAccount?: AccountType };
+
+export function AuthForm({ mode, nick, linkError, initialAccount = "creator" }: Props) {
+  const [account, setAccount] = useState<AccountType>(initialAccount);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState(
@@ -36,7 +40,8 @@ export function AuthForm({ mode, nick, linkError }: { mode: Mode; nick?: string;
       email: email.trim(),
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
-        data: nick ? { nick } : undefined,
+        // Tylko podpowiedź dla następnego kroku. Rola powstaje dopiero w bazie.
+        data: mode === "signup" ? { account, ...(nick && { nick }) } : undefined,
       },
     });
     if (error) {
@@ -87,7 +92,7 @@ export function AuthForm({ mode, nick, linkError }: { mode: Mode; nick?: string;
           {signup ? "Załóż konto" : "Zaloguj się"}
         </h1>
         <p className="text-lg text-ink-soft">
-          {signup && nick ? (
+          {signup && nick && account === "creator" ? (
             <>
               Podaj e-mail, a w następnym kroku zajmiesz link <strong className="break-words">kitly.pl/@{nick}</strong>.
             </>
@@ -99,8 +104,8 @@ export function AuthForm({ mode, nick, linkError }: { mode: Mode; nick?: string;
         </p>
       </div>
       <form onSubmit={submit} className="flex flex-col gap-4">
+        {signup && <AccountTypePicker value={account} onChange={setAccount} />}
         <Field label="Adres e-mail">
-          {" "}
           <Input
             type="email"
             required
