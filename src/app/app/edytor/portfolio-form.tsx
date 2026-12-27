@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { keepForm } from "@/lib/keep-form";
 import { createClient } from "@/lib/supabase/client";
-import { cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
+import { addBtnCls, cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
 import { savePortfolio, type FormState } from "./actions";
+import { useDraft, useLeaveGuard } from "./editor-frame";
 
 export type PortfolioItem = { id: string; kind: "image" | "link"; url: string; brandName: string };
 
@@ -16,6 +18,14 @@ type Props = { userId: string; limit: number; initial: PortfolioItem[] };
 export function PortfolioForm({ userId, limit, initial }: Props) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(savePortfolio, {});
   const [items, setItems] = useState<PortfolioItem[]>(initial);
+  const report = useDraft();
+  const guard = useLeaveGuard();
+
+  useEffect(
+    () =>
+      report({ portfolio: items.map((i) => ({ id: i.id, image: i.kind === "image" ? i.url : null, title: i.brandName })) }),
+    [items, report]
+  );
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const full = items.length >= limit;
@@ -43,27 +53,22 @@ export function PortfolioForm({ userId, limit, initial }: Props) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form onSubmit={keepForm(formAction)} className="flex flex-col gap-4">
       <input type="hidden" name="items" value={JSON.stringify(items)} />
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-sm text-[#5E5E6B]">
-          Najlepsze rolki i zdjęcia. Nie masz jeszcze współprac? Pokaż zwykłe treści albo pomiń ten krok.
-        </p>
-        <span className="shrink-0 text-sm font-semibold text-[#5E5E6B]">
-          {items.length}/{limit}
-        </span>
-      </div>
+      <p className="text-sm font-semibold text-dim">
+        Dodane: {items.length} z {limit}
+      </p>
 
       {items.map((item, i) => (
-        <fieldset key={item.id} className={cardCls}>
+        <fieldset key={item.id} className={`${cardCls} part-in`}>
           <legend className="sr-only">Element {i + 1}</legend>
           <div className="flex items-center justify-between">
-            <span className="text-base font-semibold">{item.kind === "image" ? "Zdjęcie" : "Link do rolki"}</span>
+            <span className="font-(family-name:--font-display) text-xl font-bold">{item.kind === "image" ? "Zdjęcie" : "Link do rolki"}</span>
             <button
               type="button"
               onClick={() => setItems((prev) => prev.filter((x) => x.id !== item.id))}
               aria-label={`Usuń element ${i + 1}`}
-              className="-mr-3 h-11 px-3 text-sm font-semibold text-red-700"
+              className="-mr-3 h-11 px-3 text-sm font-semibold text-red-700 hover:underline"
             >
               Usuń
             </button>
@@ -97,11 +102,11 @@ export function PortfolioForm({ userId, limit, initial }: Props) {
       ))}
 
       {full ? (
-        <p className="text-sm text-[#5E5E6B]">Limit {limit} elementów wykorzystany. Usuń coś, żeby dodać nowe.</p>
+        <p className="text-sm text-dim">Limit {limit} elementów wykorzystany. Usuń coś, żeby dodać nowe.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
-          <label className="flex h-12 cursor-pointer items-center justify-center rounded-2xl border border-dashed border-[#8E8E9C] font-semibold text-[#33333D] focus-within:border-[#4F46E5]">
-            {uploading ? "Wgrywam…" : "+ Zdjęcie"}
+          <label className={`${addBtnCls} cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet`}>
+            {uploading ? "Wgrywam…" : "Dodaj zdjęcie"}
             <input type="file" accept={IMAGE_TYPES.join(",")} className="sr-only" onChange={onFile} disabled={uploading} />
           </label>
           <button
@@ -109,25 +114,25 @@ export function PortfolioForm({ userId, limit, initial }: Props) {
             onClick={() =>
               setItems((prev) => [...prev, { id: crypto.randomUUID(), kind: "link", url: "", brandName: "" }])
             }
-            className="h-12 rounded-2xl border border-dashed border-[#8E8E9C] font-semibold text-[#33333D]"
+            className={addBtnCls}
           >
-            + Link do rolki
+            Dodaj link
           </button>
         </div>
       )}
       {uploadError && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
           {uploadError}
         </p>
       )}
       {state.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.error}
         </p>
       )}
 
       <div className="flex gap-3">
-        <Link href="/app/edytor?krok=3" className={secondaryBtnCls}>
+        <Link href="/app/edytor?krok=3" onNavigate={guard} transitionTypes={["nav-back"]} className={secondaryBtnCls}>
           Wstecz
         </Link>
         <button type="submit" disabled={pending || uploading} className={primaryBtnCls}>

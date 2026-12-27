@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { PRICE_TYPES, type PriceType } from "@/lib/format";
+import { keepForm } from "@/lib/keep-form";
+import { draftPrice } from "@/lib/kit-data";
 import { MAX_OFFERS } from "@/lib/options";
-import { cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
+import { addBtnCls, cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
 import { saveOffers, type FormState } from "./actions";
+import { useDraft, useLeaveGuard } from "./editor-frame";
 
 export type OfferItem = { id: string; title: string; description: string; priceType: PriceType; price: string };
 
@@ -14,6 +17,13 @@ const SUGGESTIONS = ["1 rolka na Instagramie", "Rolka + 3 stories", "Wideo UGC d
 export function OffersForm({ initial }: { initial: OfferItem[] }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(saveOffers, {});
   const [items, setItems] = useState<OfferItem[]>(initial);
+  const report = useDraft();
+  const guard = useLeaveGuard();
+
+  useEffect(
+    () => report({ offers: items.map((o) => ({ id: o.id, title: o.title, price: draftPrice(o.priceType, o.price) })) }),
+    [items, report]
+  );
 
   const add = (title = "") =>
     setItems((prev) => [
@@ -27,22 +37,19 @@ export function OffersForm({ initial }: { initial: OfferItem[] }) {
   const unused = SUGGESTIONS.filter((s) => !items.some((o) => o.title === s));
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form onSubmit={keepForm(formAction)} className="flex flex-col gap-4">
       <input type="hidden" name="items" value={JSON.stringify(items)} />
-      <p className="text-sm text-[#5E5E6B]">
-        Co marka może u Ciebie zamówić i za ile? Maks. {MAX_OFFERS} pakietów.
-      </p>
 
       {items.map((o, i) => (
-        <fieldset key={o.id} className={cardCls}>
+        <fieldset key={o.id} className={`${cardCls} part-in`}>
           <legend className="sr-only">Pakiet {i + 1}</legend>
           <div className="flex items-center justify-between">
-            <span className="text-base font-semibold">Pakiet {i + 1}</span>
+            <span className="font-(family-name:--font-display) text-xl font-bold">Pakiet {i + 1}</span>
             <button
               type="button"
               onClick={() => remove(o.id)}
               aria-label={`Usuń pakiet ${i + 1}`}
-              className="-mr-3 h-11 px-3 text-sm font-semibold text-red-700"
+              className="-mr-3 h-11 px-3 text-sm font-semibold text-red-700 hover:underline"
             >
               Usuń
             </button>
@@ -103,9 +110,9 @@ export function OffersForm({ initial }: { initial: OfferItem[] }) {
           <button
             type="button"
             onClick={() => add()}
-            className="h-12 rounded-2xl border border-dashed border-[#8E8E9C] font-semibold text-[#33333D]"
+            className={addBtnCls}
           >
-            + Dodaj pakiet
+            Dodaj pakiet
           </button>
           {unused.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -114,7 +121,7 @@ export function OffersForm({ initial }: { initial: OfferItem[] }) {
                   key={s}
                   type="button"
                   onClick={() => add(s)}
-                  className="h-11 rounded-full border border-[#DCDCE3] bg-white px-4 text-sm text-[#33333D]"
+                  className="h-11 rounded-full border border-line bg-white px-4 text-sm font-medium text-ink-soft transition-colors duration-200 hover:border-violet hover:text-violet-deep"
                 >
                   + {s}
                 </button>
@@ -125,13 +132,13 @@ export function OffersForm({ initial }: { initial: OfferItem[] }) {
       )}
 
       {state.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.error}
         </p>
       )}
 
       <div className="flex gap-3">
-        <Link href="/app/edytor?krok=2" className={secondaryBtnCls}>
+        <Link href="/app/edytor?krok=2" onNavigate={guard} transitionTypes={["nav-back"]} className={secondaryBtnCls}>
           Wstecz
         </Link>
         <button type="submit" disabled={pending} className={primaryBtnCls}>

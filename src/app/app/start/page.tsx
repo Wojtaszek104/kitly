@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { handleSchema } from "@/lib/handle";
 import { createClient } from "@/lib/supabase/server";
+import { StartForm } from "./start-form";
 
 // Strona zależy od zalogowanego użytkownika, więc nawigacja do niej nie może być natychmiastowa.
 export const instant = false;
-import { StartForm } from "./start-form";
 
 export default async function StartPage() {
   const supabase = await createClient();
@@ -15,16 +17,17 @@ export default async function StartPage() {
   const { data: profile } = await supabase.from("profiles").select("id").eq("id", user.id).maybeSingle();
   if (profile) redirect("/app");
 
+  const nick = handleSchema.safeParse(user.user_metadata?.nick);
+
   return (
-    <main className="min-h-dvh bg-[#F4F4F6] px-5 py-10 text-[#15151A]">
-      <div className="mx-auto flex max-w-sm flex-col gap-6">
-        <span className="font-(family-name:--font-display) text-xl font-bold tracking-tight">kitly</span>
-        <div>
-          <h1 className="font-(family-name:--font-display) text-2xl font-bold tracking-tight">Wybierz swój link</h1>
-          <p className="mt-1 text-sm text-[#5E5E6B]">Pod tym adresem marki zobaczą Twój media kit.</p>
+    <AuthShell>
+      <div className="rise flex flex-col gap-7">
+        <div className="flex flex-col gap-2">
+          <h1 className="font-(family-name:--font-display) text-4xl font-extrabold tracking-tight sm:text-5xl">Wybierz swój link</h1>
+          <p className="text-lg text-ink-soft">Pod tym adresem marki zobaczą Twój profil.</p>
         </div>
-        <StartForm />
+        <StartForm nick={nick.success ? nick.data : ""} />
       </div>
-    </main>
+    </AuthShell>
   );
 }

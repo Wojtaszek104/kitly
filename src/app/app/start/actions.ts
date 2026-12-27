@@ -49,5 +49,5 @@ export async function createProfile(_prev: StartState, formData: FormData): Prom
     return { ...raw, error: `Nie udało się zapisać profilu. Spróbuj ponownie.${details}` };
   }
 
-  redirect("/app");
+  redirect("/app/edytor");
 }

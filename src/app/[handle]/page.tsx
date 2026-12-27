@@ -2,11 +2,14 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { compactNumber, formatPrice, initialsOf, platformUrl } from "@/lib/format";
+import { Logo } from "@/components/logo";
+import { PriceTag } from "@/components/price-tag";
+import { formatPrice, initialsOf, platformUrl } from "@/lib/format";
 import { handleSchema } from "@/lib/handle";
+import { accountStats } from "@/lib/kit-data";
 import { PLATFORMS } from "@/lib/options";
 import { createClient } from "@/lib/supabase/server";
-import { displayFont } from "@/lib/ui";
+import { displayFont, violetBtn } from "@/lib/ui";
 import { ViewCounter } from "./view-counter";
 
 export const instant = false;
@@ -48,8 +51,7 @@ export async function generateMetadata({ params }: PageProps<"/[handle]">): Prom
 }
 
 const bySort = (a: { sort: number }, b: { sort: number }) => a.sort - b.sort;
-const card = "rounded-2xl bg-white p-4";
-const heading = `${displayFont} text-lg font-bold`;
+const heading = `${displayFont} text-3xl font-extrabold tracking-tight`;
 
 export default async function PublicProfile({ params }: PageProps<"/[handle]">) {
   const p = await loadProfile((await params).handle);
@@ -60,160 +62,161 @@ export default async function PublicProfile({ params }: PageProps<"/[handle]">) 
   const portfolio = [...p.portfolio_items].sort(bySort);
   const kit = p.media_kits.find((k) => k.is_default);
   const place = [p.city, p.region].filter(Boolean).join(", ");
+  const mail = p.contact_email && `mailto:${p.contact_email}?subject=${encodeURIComponent("Współpraca")}`;
 
   return (
-    <main className="min-h-dvh bg-[#F4F4F6] text-[#15151A]">
+    <main className="min-h-dvh bg-white">
       {!p.is_public && (
-        <p className="bg-[#15151A] px-5 py-3 text-center text-sm text-white">
+        <p className="bg-tag px-5 py-3 text-center text-sm font-semibold">
           To podgląd. Profil widzisz tylko Ty.{" "}
-          <Link href="/app" className="font-semibold underline">
+          <Link href="/app" className="underline">
             Wróć do panelu
           </Link>
         </p>
       )}
       {p.is_public && kit && <ViewCounter kitId={kit.id} />}
 
-      <div className="mx-auto flex max-w-xl flex-col gap-7 px-5 py-10">
-        <header className="flex flex-col items-center gap-3 text-center">
-          {p.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={p.avatar_url} alt="" className="h-28 w-28 rounded-full object-cover" />
-          ) : (
-            <div
-              className={`${displayFont} flex h-28 w-28 items-center justify-center rounded-full bg-[#4F46E5] text-4xl font-bold text-white`}
-            >
-              {initialsOf(p.display_name)}
+      <div className="mx-auto grid w-full max-w-6xl lg:grid-cols-[0.8fr_1.2fr] lg:gap-16 lg:px-5">
+        <header className="bg-lilac px-5 pt-10 pb-9 lg:sticky lg:top-6 lg:my-6 lg:h-fit lg:rounded-[2rem] lg:p-9">
+          <div className="rise mx-auto flex max-w-xl flex-col gap-5">
+            {p.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={p.avatar_url} alt="" className="size-32 rounded-full object-cover lg:size-44" />
+            ) : (
+              <div
+                className={`${displayFont} flex size-32 items-center justify-center rounded-full bg-violet text-5xl font-bold text-white lg:size-44`}
+              >
+                {initialsOf(p.display_name)}
+              </div>
+            )}
+            <div>
+              <h1 className={`${displayFont} text-5xl leading-none font-extrabold tracking-[-0.035em] break-words`}>
+                {p.display_name}
+              </h1>
+              {place && <p className="mt-2 text-ink-soft">{place}</p>}
             </div>
-          )}
-          <div>
-            <h1 className={`${displayFont} text-3xl font-bold tracking-tight`}>{p.display_name}</h1>
-            {place && <p className="mt-1 text-sm text-[#5E5E6B]">{place}</p>}
+            {p.bio && <p className="text-lg break-words whitespace-pre-line">{p.bio}</p>}
+            {p.categories.length > 0 && (
+              <ul className="flex flex-wrap gap-2">
+                {p.categories.map((c: string) => (
+                  <li key={c} className="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-violet-deep">
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {mail && (
+              <a href={mail} className={`${violetBtn} mt-1 w-full`}>
+                Napisz do mnie
+              </a>
+            )}
           </div>
-          {p.categories.length > 0 && (
-            <ul className="flex flex-wrap justify-center gap-2">
-              {p.categories.map((c: string) => (
-                <li key={c} className="rounded-full bg-[#E8E7FC] px-3 py-1 text-xs font-semibold text-[#3730A3]">
-                  {c}
-                </li>
-              ))}
-            </ul>
-          )}
-          {p.bio && <p className="max-w-md whitespace-pre-line break-words text-[#33333D]">{p.bio}</p>}
         </header>
 
-        {accounts.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className={heading}>Statystyki</h2>
-            {accounts.map((a) => {
-              const label = PLATFORMS.find((x) => x.id === a.platform)?.label ?? a.platform;
-              const href = platformUrl(a.platform, a.username);
-              const stats = [
-                a.followers !== null && ["Obserwujący", compactNumber(a.followers)],
-                a.avg_views !== null && ["Śr. wyświetlenia", compactNumber(a.avg_views)],
-                a.engagement_rate !== null && ["Zaangażowanie", `${String(a.engagement_rate).replace(".", ",")}%`],
-              ].filter(Boolean) as [string, string][];
-              const audience = [
-                a.audience_female_pct !== null && `${a.audience_female_pct}% kobiet`,
-                a.audience_age && `${a.audience_age} lat`,
-                a.audience_top_city,
-              ].filter(Boolean);
-              return (
-                <article key={a.id} className={`${card} flex flex-col gap-4`}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                    <h3 className="font-semibold">{label}</h3>
-                    {href && (
-                      <a href={href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#4F46E5]">
-                        @{a.username}
+        <div className="mx-auto flex w-full max-w-xl flex-col gap-14 px-5 py-12 lg:max-w-none lg:px-0 lg:py-16">
+          {accounts.length > 0 && (
+            <section className="flex flex-col gap-6">
+              <h2 className={heading}>Statystyki</h2>
+              {accounts.map((a) => {
+                const label = PLATFORMS.find((x) => x.id === a.platform)?.label ?? a.platform;
+                const href = platformUrl(a.platform, a.username);
+                const audience = [
+                  a.audience_female_pct !== null && `${a.audience_female_pct}% kobiet`,
+                  a.audience_age && `najczęściej ${a.audience_age} lat`,
+                  a.audience_top_city && `głównie ${a.audience_top_city}`,
+                ].filter(Boolean);
+                return (
+                  <article key={a.id} className="scroll-in flex flex-col gap-4 border-t-2 border-ink pt-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <h3 className="text-lg font-semibold">{label}</h3>
+                      {href && (
+                        <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet hover:underline">
+                          @{a.username}
+                        </a>
+                      )}
+                    </div>
+                    <dl className="grid grid-cols-3 gap-3">
+                      {accountStats({ followers: a.followers, views: a.avg_views, er: a.engagement_rate }).map(([k, v]) => (
+                        <div key={k} className="flex flex-col-reverse justify-end">
+                          <dt className="text-sm text-dim">{k}</dt>
+                          <dd className={`${displayFont} text-3xl font-extrabold tracking-tight sm:text-4xl`}>{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    {audience.length > 0 && <p className="text-ink-soft">Odbiorcy: {audience.join(", ")}</p>}
+                    {a.stats_as_of && (
+                      <p className="text-sm text-dim">
+                        Dane podane przez twórcę, stan na{" "}
+                        {new Date(a.stats_as_of).toLocaleDateString("pl-PL", { timeZone: "UTC" })}
+                      </p>
+                    )}
+                  </article>
+                );
+              })}
+            </section>
+          )}
+
+          {offers.length > 0 && (
+            <section className="flex flex-col gap-4">
+              <h2 className={heading}>Oferta</h2>
+              <ul>
+                {offers.map((o) => (
+                  <li key={o.id} className="scroll-in flex items-center justify-between gap-5 border-b border-line py-5">
+                    <div className="min-w-0">
+                      <p className="text-lg font-semibold break-words">{o.title}</p>
+                      {o.description && <p className="break-words text-ink-soft">{o.description}</p>}
+                    </div>
+                    <PriceTag className="shrink-0 text-base sm:text-xl">{formatPrice(o.price_type, o.price_pln)}</PriceTag>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {portfolio.length > 0 && (
+            <section className="flex flex-col gap-6">
+              <h2 className={heading}>Portfolio</h2>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+                {portfolio.map((i) => (
+                  <li key={i.id} className="scroll-in">
+                    {i.kind === "image" ? (
+                      <figure>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={i.url}
+                          alt={i.brand_name ?? ""}
+                          loading="lazy"
+                          className="aspect-[4/5] w-full rounded-2xl object-cover"
+                        />
+                        {i.brand_name && <figcaption className="mt-2 font-semibold break-words">{i.brand_name}</figcaption>}
+                      </figure>
+                    ) : (
+                      <a
+                        href={i.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex aspect-[4/5] flex-col justify-between gap-3 rounded-2xl bg-ink p-4 text-white transition-colors duration-200 hover:bg-violet-deep"
+                      >
+                        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+                          <circle cx="18" cy="18" r="18" fill="var(--color-tag)" />
+                          <path d="M14 11.500v13l10.500-6.500z" fill="var(--color-ink)" />
+                        </svg>
+                        <span className="font-semibold break-words">{i.brand_name ?? "Zobacz publikację"}</span>
                       </a>
                     )}
-                  </div>
-                  <dl className="grid grid-cols-3 gap-3">
-                    {stats.map(([k, v]) => (
-                      <div key={k} className="flex flex-col-reverse justify-end">
-                        <dt className="text-xs text-[#5E5E6B]">{k}</dt>
-                        <dd className={`${displayFont} text-xl font-bold`}>{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  {audience.length > 0 && (
-                    <p className="text-sm text-[#33333D]">
-                      <span className="text-[#5E5E6B]">Odbiorcy: </span>
-                      {audience.join(" · ")}
-                    </p>
-                  )}
-                  {a.stats_as_of && (
-                    <p className="text-xs text-[#5E5E6B]">
-                      Dane podane przez twórcę, stan na{" "}
-                      {new Date(a.stats_as_of).toLocaleDateString("pl-PL", { timeZone: "UTC" })}
-                    </p>
-                  )}
-                </article>
-              );
-            })}
-          </section>
-        )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        {offers.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className={heading}>Oferta</h2>
-            <ul className="flex flex-col gap-2">
-              {offers.map((o) => (
-                <li key={o.id} className={`${card} flex items-center justify-between gap-4`}>
-                  <div className="min-w-0">
-                    <p className="break-words font-semibold">{o.title}</p>
-                    {o.description && <p className="break-words text-sm text-[#5E5E6B]">{o.description}</p>}
-                  </div>
-                  <p className={`${displayFont} shrink-0 font-bold`}>{formatPrice(o.price_type, o.price_pln)}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {portfolio.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <h2 className={heading}>Portfolio</h2>
-            <ul className="grid grid-cols-2 gap-3">
-              {portfolio.map((i) => (
-                <li key={i.id} className="overflow-hidden rounded-2xl bg-white">
-                  {i.kind === "image" ? (
-                    <figure>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={i.url} alt={i.brand_name ?? ""} loading="lazy" className="aspect-square w-full object-cover" />
-                      {i.brand_name && <figcaption className="p-3 text-sm font-semibold">{i.brand_name}</figcaption>}
-                    </figure>
-                  ) : (
-                    <a
-                      href={i.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex h-full min-h-32 flex-col justify-between gap-3 p-4"
-                    >
-                      <span className="break-words font-semibold">{i.brand_name ?? "Zobacz publikację"}</span>
-                      <span className="text-sm font-semibold text-[#4F46E5]">Obejrzyj ↗</span>
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {p.contact_email && (
-          <a
-            href={`mailto:${p.contact_email}?subject=${encodeURIComponent("Współpraca")}`}
-            className="flex h-14 items-center justify-center rounded-2xl bg-[#4F46E5] font-semibold text-white"
-          >
-            Napisz do mnie
-          </a>
-        )}
-
-        <footer className="text-center text-sm text-[#5E5E6B]">
-          <Link href="/login" className="font-semibold text-[#4F46E5]">
-            Zrób swój media kit
-          </Link>{" "}
-          za darmo w kitly
-        </footer>
+          <footer className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-8 text-ink-soft">
+            <Logo />
+            <Link href="/" className="font-semibold text-violet hover:underline">
+              Zrób swój profil dla marek
+            </Link>
+          </footer>
+        </div>
       </div>
     </main>
   );

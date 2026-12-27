@@ -1,0 +1,117 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { inputCls, labelCls, violetBtn } from "@/lib/ui";
+
+type Mode = "login" | "signup";
+
+function friendlyError(code: string | undefined) {
+  if (code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
+    return "Wysłaliśmy już kilka wiadomości. Odczekaj chwilę i spróbuj ponownie.";
+  }
+  if (code === "email_address_invalid" || code === "validation_failed") return "Sprawdź, czy adres e-mail jest poprawny.";
+  if (code === "email_address_not_authorized") {
+    return "Poczta kitly nie jest jeszcze skonfigurowana, więc nie możemy wysłać wiadomości na ten adres.";
+  }
+  return "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.";
+}
+
+export function AuthForm({ mode, nick, linkError }: { mode: Mode; nick?: string; linkError?: boolean }) {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState(
+    linkError ? "Ten link już nie działa. Wyślij nowy i otwórz go w tej samej przeglądarce." : ""
+  );
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus("sending");
+    setError("");
+    const { error } = await createClient().auth.signInWithOtp({
+      email: email.trim(),
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        data: nick ? { nick } : undefined,
+      },
+    });
+    if (error) {
+      console.error("[auth]", error);
+      setError(friendlyError(error.code));
+      setStatus("idle");
+      return;
+    }
+    setStatus("sent");
+  }
+
+  if (status === "sent") {
+    return (
+      <div className="part-in flex flex-col gap-4" role="status">
+        <svg width="72" height="56" viewBox="0 0 72 56" aria-hidden="true">
+          <rect x="2" y="6" width="60" height="44" rx="10" fill="var(--color-lilac)" />
+          <path d="M8 16l24 18 24-18" fill="none" stroke="var(--color-violet)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="60" cy="12" r="10" fill="var(--color-tag)" />
+        </svg>
+        <h1 className="font-(family-name:--font-display) text-4xl font-extrabold tracking-tight">Sprawdź pocztę</h1>
+        <p className="text-lg text-ink-soft">
+          Link do logowania poszedł na <strong className="break-words text-ink">{email}</strong>. Otwórz go w tej
+          przeglądarce. Jeśli go nie widzisz, zajrzyj do spamu.
+        </p>
+        <button type="button" onClick={() => setStatus("idle")} className="h-11 self-start font-semibold text-violet hover:underline">
+          Zmień adres lub wyślij ponownie
+        </button>
+      </div>
+    );
+  }
+
+  const signup = mode === "signup";
+  return (
+    <div className="rise flex flex-col gap-7">
+      <div className="flex flex-col gap-2">
+        <h1 className="font-(family-name:--font-display) text-4xl font-extrabold tracking-tight sm:text-5xl">
+          {signup ? "Załóż konto" : "Zaloguj się"}
+        </h1>
+        <p className="text-lg text-ink-soft">
+          {signup && nick ? (
+            <>
+              Podaj e-mail, a w następnym kroku zajmiesz link <strong className="break-words">kitly.pl/@{nick}</strong>.
+            </>
+          ) : signup ? (
+            "Podaj e-mail. Wyślemy link, którym dokończysz rejestrację, bez wymyślania hasła."
+          ) : (
+            "Podaj e-mail, a wyślemy Ci link do logowania."
+          )}
+        </p>
+      </div>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <label className={labelCls}>
+          Adres e-mail
+          <input
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="ola@example.com"
+            className={inputCls}
+          />
+        </label>
+        {error && (
+          <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={status === "sending"} className={violetBtn}>
+          {status === "sending" ? "Wysyłam…" : "Wyślij link"}
+        </button>
+      </form>
+      <p className="text-ink-soft">
+        {signup ? "Masz już konto? " : "Nie masz konta? "}
+        <Link href={signup ? "/login" : "/rejestracja"} className="font-semibold text-violet hover:underline">
+          {signup ? "Zaloguj się" : "Załóż konto"}
+        </Link>
+      </p>
+    </div>
+  );
+}

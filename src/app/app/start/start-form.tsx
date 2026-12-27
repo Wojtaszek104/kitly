@@ -1,13 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
+import { keepForm } from "@/lib/keep-form";
+import { inputCls, violetBtn } from "@/lib/ui";
 import { createProfile, type StartState } from "./actions";
 
-export function StartForm() {
+export function StartForm({ nick }: { nick: string }) {
   const [state, formAction, pending] = useActionState<StartState, FormData>(createProfile, {});
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-2xl bg-white p-5">
+    <form onSubmit={keepForm(formAction)} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="displayName" className="text-sm font-semibold">
           Imię lub nazwa twórcy
@@ -17,7 +19,7 @@ export function StartForm() {
           name="displayName"
           required
           defaultValue={state.displayName}
-          className="h-12 rounded-xl border border-[#DCDCE3] px-4 text-base outline-none focus:border-[#4F46E5]"
+          className={inputCls}
           placeholder="np. Ola Nowak"
         />
       </div>
@@ -26,8 +28,8 @@ export function StartForm() {
         <label htmlFor="handle" className="text-sm font-semibold">
           Twój link
         </label>
-        <div className="flex h-12 items-center rounded-xl border border-[#DCDCE3] px-4 focus-within:border-[#4F46E5]">
-          <span className="text-base text-[#5E5E6B]">kitly.pl/@</span>
+        <div className="flex h-12 items-center rounded-xl border border-line bg-white px-4 focus-within:border-violet focus-within:shadow-[0_0_0_4px_var(--color-lilac)]">
+          <span className="text-base text-dim">kitly.pl/@</span>
           <input
             id="handle"
             name="handle"
@@ -35,16 +37,16 @@ export function StartForm() {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            defaultValue={state.handle}
+            defaultValue={state.handle ?? nick}
             className="h-full min-w-0 flex-1 text-base outline-none"
             placeholder="ola.gotuje"
           />
         </div>
-        <p className="text-xs text-[#5E5E6B]">Małe litery, cyfry, kropka i podkreślnik. Najlepiej jak na Instagramie.</p>
+        <p className="text-xs text-dim">Małe litery, cyfry, kropka i podkreślnik. Najlepiej jak na Instagramie.</p>
       </div>
 
       {state.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.error}
         </p>
       )}
@@ -52,9 +54,9 @@ export function StartForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-12 rounded-xl bg-[#4F46E5] font-semibold text-white disabled:opacity-60"
+        className={violetBtn}
       >
-        {pending ? "Zapisuję…" : "Dalej"}
+        {pending ? "Zapisuję…" : "Zajmij link"}
       </button>
     </form>
   );

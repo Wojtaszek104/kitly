@@ -40,5 +40,5 @@ export async function setPublished(_prev: PublishState, formData: FormData): Pro
     console.error("[setPublished] Supabase error:", error);
     return { error: "Nie udało się zapisać. Spróbuj ponownie." };
   }
-  redirect("/app");
+  redirect(publish ? "/app?opublikowano=1" : "/app");
 }
