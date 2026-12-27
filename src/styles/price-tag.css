@@ -4,7 +4,7 @@
   display: inline-flex;
   align-items: center;
   background: var(--color-tag);
-  color: var(--color-ink);
+  color: var(--color-on-tag);
   font-family: var(--font-display);
   font-weight: 700;
   line-height: 1;
@@ -21,7 +21,7 @@
   height: 0.36em;
   margin-top: -0.18em;
   border-radius: 50%;
-  background: var(--color-ink);
+  background: var(--color-on-tag);
 }
 .tag-swing {
   transform-origin: 6% 50%;

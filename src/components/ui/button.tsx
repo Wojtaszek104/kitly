@@ -7,12 +7,12 @@ const button = cva(
     variants: {
       variant: {
         primary: "bg-violet text-white hover:bg-violet-deep",
-        dark: "bg-ink text-white hover:bg-violet-deep",
-        plain: "border border-line bg-white text-ink hover:border-edge",
+        dark: "bg-ink text-surface hover:bg-violet-deep hover:text-white",
+        plain: "border border-line bg-surface text-ink hover:border-edge",
         dashed:
-          "border border-dashed border-edge text-ink-soft hover:border-violet hover:bg-lilac hover:text-violet-deep",
+          "border border-dashed border-edge text-ink-soft hover:border-violet hover:bg-lilac hover:text-link-deep",
         quiet: "text-ink hover:bg-lilac",
-        danger: "text-red-700 hover:bg-red-50",
+        danger: "text-danger hover:bg-danger-soft",
       },
       size: { md: "min-h-12 px-6 py-2", sm: "min-h-11 px-4 py-2 text-sm" },
     },

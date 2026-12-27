@@ -52,7 +52,7 @@ export function ClientFilters({ state }: { state: ListState }) {
           }}
           className={cx(
             "h-10 cursor-pointer rounded-lg border px-2 text-sm font-bold transition-colors hover:border-edge",
-            state[f.key] ? "border-violet bg-lilac text-violet-deep" : "border-line bg-white text-ink-soft",
+            state[f.key] ? "border-violet bg-lilac text-link-deep" : "border-line bg-surface text-ink-soft",
           )}
         >
           {f.options.map(([v, label]) => (

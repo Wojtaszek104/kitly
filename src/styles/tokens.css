@@ -1,18 +1,74 @@
-/* Kolory, czcionka i krzywe ruchu. Każdy token daje klasy Tailwind, np. bg-violet, text-dim, font-display. */
+/*
+ * Kolory, czcionka i krzywe ruchu. Każdy token daje klasy Tailwind, np. bg-surface, text-dim, font-display.
+ * Nazwy mówią, do czego kolor służy, więc komponenty nie muszą wiedzieć, który motyw jest włączony.
+ */
 @theme {
+  /* Tła: strona, karty i wyróżnienie */
+  --color-mist: #f7f5fe;
+  --color-surface: #ffffff;
+  --color-lilac: #e6deff;
+
+  /* Tekst */
   --color-ink: #21123f;
   --color-ink-soft: #3d3059;
   --color-dim: #625a7a;
-  --color-violet: #5b34f2;
-  --color-violet-deep: #3f1fc4;
-  --color-lilac: #e6deff;
-  --color-mist: #f7f5fe;
+  --color-link: #5b34f2;
+  --color-link-deep: #3f1fc4;
+
+  /* Linie */
   --color-line: #dad3ec;
   --color-edge: #8b80a8;
+
+  /* Wypełnienia, na których leży biały napis */
+  --color-violet: #5b34f2;
+  --color-violet-deep: #3f1fc4;
+  --color-amber: #d97706;
+
+  /* Ciemne sekcje w obu motywach */
+  --color-night: #21123f;
+  --color-on-night: #e6deff;
+
+  /* Metka: żółty i napis na nim są w obu motywach takie same */
   --color-tag: #ffcf33;
+  --color-on-tag: #21123f;
+
+  /* Stany */
   --color-leaf: #d5f2e0;
   --color-leaf-deep: #155c38;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef1f1;
+
   --font-sans: "Red Hat Display Variable", "Red Hat Display", Tahoma, Arial, sans-serif;
   --font-display: var(--font-sans);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+/* Atrybut ustawia skrypt z lib/theme.ts, zanim strona się pokaże. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-mist: #130c23;
+  --color-surface: #1c1431;
+  --color-lilac: #33265e;
+
+  --color-ink: #f3f0ff;
+  --color-ink-soft: #d3cbe8;
+  --color-dim: #a99fc6;
+  --color-link: #ab97ff;
+  --color-link-deep: #cbbfff;
+
+  --color-line: #40335f;
+  --color-edge: #8b7fae;
+
+  --color-violet: #7350f7;
+  --color-violet-deep: #5a35e6;
+
+  --color-night: #2b1f52;
+  --color-on-night: #d9d0ff;
+
+  --color-leaf: #173f2c;
+  --color-leaf-deep: #a5e6c1;
+  --color-danger: #ffa8a3;
+  --color-danger-soft: #451a26;
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

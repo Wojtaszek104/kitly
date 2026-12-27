@@ -36,7 +36,7 @@ export default async function CollaborationPage({ params }: PageProps<"/app/wspo
     side === "company"
       ? [
           "Twórca",
-          <Link key="t" href={`/@${c.creator_handle}`} className="text-violet hover:underline">
+          <Link key="t" href={`/@${c.creator_handle}`} className="text-link hover:underline">
             {c.creator_name}
           </Link>,
         ]

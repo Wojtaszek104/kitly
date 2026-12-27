@@ -33,7 +33,7 @@ export function TemplatePicker({ current, path, items }: { current: TemplateId; 
             <li
               key={t.id}
               className={cx(
-                "flex flex-col overflow-hidden rounded-3xl bg-white transition-shadow duration-200",
+                "flex flex-col overflow-hidden rounded-3xl bg-surface transition-shadow duration-200",
                 on ? "shadow-[0_0_0_3px_var(--color-violet)]" : "shadow-[0_0_0_1px_var(--color-line)]",
               )}
             >

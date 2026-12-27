@@ -70,7 +70,7 @@ export default async function CollaborationsPage({ searchParams }: PageProps<"/a
                   aria-current={c === client ? "true" : undefined}
                   className={cx(
                     "flex min-h-11 max-w-full items-center rounded-full border px-4 text-sm font-bold transition-colors",
-                    c === client ? "border-violet bg-violet text-white" : "border-line bg-white hover:border-violet",
+                    c === client ? "border-violet bg-violet text-white" : "border-line bg-surface hover:border-violet",
                   )}
                 >
                   <span className="truncate">{c ?? "Wszyscy klienci"}</span>
@@ -79,7 +79,7 @@ export default async function CollaborationsPage({ searchParams }: PageProps<"/a
             </nav>
           )}
           {company && <ResultStats list={list} />}
-          <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+          <ul className="overflow-hidden rounded-3xl border border-line bg-surface">
             {list.map((c) => (
               <CollaborationRow key={c.id} item={c} side={company ? "company" : "creator"} />
             ))}

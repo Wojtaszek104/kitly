@@ -19,7 +19,7 @@ export function Segmented({
           aria-current={i.active ? "true" : undefined}
           className={cx(
             "flex min-h-10 shrink-0 items-center rounded-lg px-4 text-sm font-bold transition-colors",
-            i.active ? "bg-white" : "text-violet-deep hover:underline",
+            i.active ? "bg-surface" : "text-link-deep hover:underline",
           )}
         >
           {i.label}

@@ -64,7 +64,7 @@ export function Inbox({ messages, path, isPublic }: { messages: Message[]; path:
     <div className="grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
       <ul
         className={cx(
-          "flex h-fit flex-col overflow-hidden rounded-3xl border border-line bg-white",
+          "flex h-fit flex-col overflow-hidden rounded-3xl border border-line bg-surface",
           open && "max-xl:hidden",
         )}
       >

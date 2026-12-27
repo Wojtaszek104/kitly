@@ -55,7 +55,7 @@ export function HeroCalculator() {
               {FORMATS.map((f) => (
                 <label
                   key={f.id}
-                  className="flex h-11 cursor-pointer items-center rounded-full bg-white px-4 text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-violet-deep has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet"
+                  className="flex h-11 cursor-pointer items-center rounded-full bg-surface px-4 text-sm font-semibold text-ink-soft transition-colors duration-200 hover:text-link-deep has-checked:bg-ink has-checked:text-surface has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet"
                 >
                   <input
                     type="radio"

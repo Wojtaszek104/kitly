@@ -69,7 +69,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/kl
                 aria-current={state.typ === t.id ? "true" : undefined}
                 className={cx(
                   "flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-bold transition-colors",
-                  state.typ === t.id ? "bg-lilac text-violet-deep" : "text-ink-soft hover:bg-mist",
+                  state.typ === t.id ? "bg-lilac text-link-deep" : "text-ink-soft hover:bg-mist",
                 )}
               >
                 {t.plural}
@@ -150,7 +150,7 @@ function SortHeader({
       <Link
         href={listHref(state, { sort: by, kierunek: next })}
         scroll={false}
-        className={cx("inline-flex min-h-9 items-center gap-1 hover:text-violet", active && "font-bold text-ink")}
+        className={cx("inline-flex min-h-9 items-center gap-1 hover:text-link", active && "font-bold text-ink")}
       >
         {children}
         {active &&

@@ -57,7 +57,7 @@ export default async function AccountViewPage({ params, searchParams }: PageProp
 
   return (
     <div className="min-h-dvh">
-      <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-tag px-5 py-2.5">
+      <div className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-tag text-on-tag px-5 py-2.5">
         <p className="font-bold">
           Oglądasz panel: {company?.name ?? profile?.display_name}.{" "}
           <span className="font-semibold">
@@ -76,7 +76,7 @@ export default async function AccountViewPage({ params, searchParams }: PageProp
         </form>
       </div>
       <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="border-line bg-white p-4 max-lg:hidden max-lg:p-0 lg:min-h-[calc(100dvh-4rem)] lg:border-r">
+        <aside className="border-line bg-surface p-4 max-lg:hidden max-lg:p-0 lg:min-h-[calc(100dvh-4rem)] lg:border-r">
           <PanelNav items={nav} />
         </aside>
         <div className="lg:hidden">
@@ -186,7 +186,7 @@ function Collaborations({ list, company }: { list: Collaboration[]; company: boo
       {list.length === 0 && <p className="text-lg text-ink-soft">Klient nie ma jeszcze współprac.</p>}
       {company && list.length > 0 && <ResultStats list={list} />}
       {list.length > 0 && (
-        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+        <ul className="overflow-hidden rounded-3xl border border-line bg-surface">
           {list.map((c) => (
             <CollaborationRow key={c.id} item={c} side={company ? "company" : "creator"} linked={false} />
           ))}

@@ -33,7 +33,7 @@ export function PanelNav({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Panel"
-      className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-line max-lg:bg-white max-lg:pb-[env(safe-area-inset-bottom)] lg:flex-1"
+      className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:border-t max-lg:border-line max-lg:bg-surface max-lg:pb-[env(safe-area-inset-bottom)] lg:flex-1"
     >
       <ul className="grid auto-cols-fr grid-flow-col lg:flex lg:flex-col lg:gap-1">
         {items.map(({ href, label, icon, badge = 0 }) => {
@@ -47,14 +47,14 @@ export function PanelNav({ items }: { items: NavItem[] }) {
                 className={cx(
                   "relative flex min-h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold transition-colors duration-200 sm:text-xs lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base",
                   active
-                    ? "text-violet lg:bg-violet lg:text-white"
-                    : "text-ink-soft hover:text-violet lg:hover:bg-lilac lg:hover:text-violet-deep",
+                    ? "text-link lg:bg-violet lg:text-white"
+                    : "text-ink-soft hover:text-link lg:hover:bg-lilac lg:hover:text-link-deep",
                 )}
               >
                 <Icon size={21} aria-hidden="true" />
                 {label}
                 {badge > 0 && (
-                  <span className="rounded-full bg-tag px-2 py-0.5 text-xs leading-none font-extrabold text-ink max-lg:absolute max-lg:top-2 max-lg:left-1/2 max-lg:ml-2 lg:ml-auto lg:py-1">
+                  <span className="rounded-full bg-tag px-2 py-0.5 text-xs leading-none font-extrabold text-on-tag max-lg:absolute max-lg:top-2 max-lg:left-1/2 max-lg:ml-2 lg:ml-auto lg:py-1">
                     {badge > 99 ? "99+" : badge}
                     <span className="sr-only"> do sprawdzenia</span>
                   </span>

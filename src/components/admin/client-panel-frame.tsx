@@ -35,7 +35,7 @@ export function ClientPanelFrame({
       ref={panel}
       tabIndex={-1}
       aria-label={`Karta klienta: ${name}`}
-      className="part-in overflow-y-auto bg-white p-5 outline-none max-xl:fixed max-xl:inset-0 max-xl:z-30 sm:max-xl:left-auto sm:max-xl:w-[28rem] sm:max-xl:border-l sm:max-xl:border-line sm:max-xl:shadow-2xl xl:sticky xl:top-8 xl:h-[calc(100dvh-4rem)] xl:rounded-2xl xl:border xl:border-line"
+      className="part-in overflow-y-auto bg-surface p-5 outline-none max-xl:fixed max-xl:inset-0 max-xl:z-30 sm:max-xl:left-auto sm:max-xl:w-[28rem] sm:max-xl:border-l sm:max-xl:border-line sm:max-xl:shadow-2xl xl:sticky xl:top-8 xl:h-[calc(100dvh-4rem)] xl:rounded-2xl xl:border xl:border-line"
     >
       <Link
         href={closeHref}

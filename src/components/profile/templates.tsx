@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import type { ProfileView } from "@/lib/profile";
@@ -28,6 +29,7 @@ function Footer() {
     <footer className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-8 text-ink-soft">
       <Logo />
       <span>Profil dla marek, za darmo</span>
+      <ThemeToggle className="ml-auto" />
     </footer>
   );
 }
@@ -79,7 +81,7 @@ function MinimalTemplate({ p, contact }: Props) {
         </div>
         {p.bio && <p className="text-xl break-words whitespace-pre-line">{p.bio}</p>}
         {p.categories.length > 0 && <p className="text-dim">{p.categories.join(", ")}</p>}
-        <a href="#kontakt" className={`${cta} self-start border-2 border-ink hover:bg-ink hover:text-white`}>
+        <a href="#kontakt" className={`${cta} self-start border-2 border-ink hover:bg-ink hover:text-surface`}>
           Napisz do mnie
         </a>
       </header>
@@ -102,16 +104,16 @@ function BoldTemplate({ p, contact }: Props) {
   const wrap = "mx-auto w-full max-w-6xl px-5";
   return (
     <>
-      <header className="bg-ink text-white">
+      <header className="bg-night text-white">
         <div
           className={`${wrap} rise flex flex-col-reverse gap-8 py-12 @3xl:flex-row @3xl:items-center @3xl:justify-between @3xl:py-20`}
         >
           <div className="flex min-w-0 flex-col gap-5">
             <Name className="text-6xl leading-[0.92] @3xl:text-8xl">{p.name}</Name>
-            {p.place && <p className="text-lilac">{p.place}</p>}
+            {p.place && <p className="text-on-night">{p.place}</p>}
             {p.bio && <p className="max-w-xl text-xl break-words whitespace-pre-line">{p.bio}</p>}
             <Categories items={p.categories} />
-            <a href="#kontakt" className={`${cta} mt-2 self-start bg-tag text-ink hover:bg-white`}>
+            <a href="#kontakt" className={`${cta} mt-2 self-start bg-tag text-on-tag hover:bg-white`}>
               Napisz do mnie
             </a>
           </div>
@@ -119,7 +121,7 @@ function BoldTemplate({ p, contact }: Props) {
         </div>
       </header>
       {p.accounts.length > 0 && (
-        <section aria-label="Statystyki" className="bg-tag">
+        <section aria-label="Statystyki" className="bg-tag text-on-tag">
           <div className={`${wrap} flex flex-col gap-10 py-10 @3xl:py-14`}>
             {p.accounts.map((a) => (
               <div key={a.id} className="scroll-in flex flex-col gap-3">
@@ -164,7 +166,7 @@ const REGISTRY: Record<TemplateId, (props: Props) => React.ReactNode> = {
 export function ProfileTemplate({ template, ...props }: Props & { template: TemplateId }) {
   const Template = REGISTRY[template];
   return (
-    <div className="@container bg-white text-ink">
+    <div className="@container bg-surface text-ink">
       <Template {...props} />
     </div>
   );

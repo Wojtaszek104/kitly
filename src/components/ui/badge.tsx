@@ -1,10 +1,10 @@
 import { cx } from "@/lib/cx";
 
 const TONES = {
-  lilac: "bg-lilac text-violet-deep",
+  lilac: "bg-lilac text-link-deep",
   leaf: "bg-leaf text-leaf-deep",
-  white: "bg-white text-violet-deep",
-  tag: "bg-tag text-ink",
+  white: "bg-surface text-link-deep",
+  tag: "bg-tag text-on-tag",
   muted: "bg-mist text-dim",
 };
 

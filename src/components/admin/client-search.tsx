@@ -79,7 +79,7 @@ export function ClientSearch({ state, firstId }: { state: ListState; firstId: st
         autoComplete="off"
         spellCheck={false}
         maxLength={100}
-        className="h-13 w-full rounded-xl border border-line bg-mist pr-14 pl-12 text-lg font-medium transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-dim hover:border-edge focus:border-violet focus:bg-white focus:shadow-[0_0_0_4px_var(--color-lilac)] focus:outline-none"
+        className="h-13 w-full rounded-xl border border-line bg-mist pr-14 pl-12 text-lg font-medium transition-[background-color,border-color,box-shadow] duration-200 placeholder:text-dim hover:border-edge focus:border-violet focus:bg-surface focus:shadow-[0_0_0_4px_var(--color-lilac)] focus:outline-none"
       />
       <span className="absolute inset-y-0 right-2 flex items-center">
         {value ? (
@@ -95,7 +95,7 @@ export function ClientSearch({ state, firstId }: { state: ListState; firstId: st
             <X size={18} aria-hidden="true" />
           </button>
         ) : (
-          <kbd className="mr-2 hidden rounded-md border border-line bg-white px-2 py-0.5 text-sm font-semibold text-dim lg:block">
+          <kbd className="mr-2 hidden rounded-md border border-line bg-surface px-2 py-0.5 text-sm font-semibold text-dim lg:block">
             /
           </kbd>
         )}
