@@ -8,8 +8,8 @@ import { StartChoice } from "./start-choice";
 export const instant = false;
 
 export default async function StartPage() {
-  const { user, profile, company } = await getAccount();
-  if (profile || company) redirect("/app");
+  const { user, profile, company, staff } = await getAccount();
+  if (profile || company || staff) redirect("/app");
 
   const nick = handleSchema.safeParse(user.user_metadata?.nick);
 

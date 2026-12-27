@@ -31,6 +31,41 @@ export type LoadedProfile = { view: ProfileView; isPublic: boolean; kitId: strin
 
 const bySort = (a: { sort: number }, b: { sort: number }) => a.sort - b.sort;
 
+type ProfileRow = {
+  handle: string;
+  display_name: string;
+  bio: string | null;
+  avatar_url: string | null;
+  city: string | null;
+  region: string | null;
+  categories: string[];
+  contact_email: string | null;
+  is_public: boolean;
+  social_accounts: {
+    id: string;
+    platform: string;
+    username: string;
+    followers: number | null;
+    avg_views: number | null;
+    engagement_rate: number | null;
+    audience_female_pct: number | null;
+    audience_age: string | null;
+    audience_top_city: string | null;
+    stats_as_of: string | null;
+    sort: number;
+  }[];
+  offers: {
+    id: string;
+    title: string;
+    description: string | null;
+    price_pln: number | null;
+    price_type: string;
+    sort: number;
+  }[];
+  portfolio_items: { id: string; kind: "image" | "link"; url: string; brand_name: string | null; sort: number }[];
+  media_kits: { id: string; is_default: boolean; template: string }[];
+};
+
 /** RLS: opublikowany profil widzą wszyscy, szkic tylko właściciel. */
 export async function loadProfile(handle: string): Promise<LoadedProfile | null> {
   const supabase = await createClient();
@@ -45,9 +80,11 @@ export async function loadProfile(handle: string): Promise<LoadedProfile | null>
        media_kits (id, is_default, template)`,
     )
     .eq("handle", handle)
-    .maybeSingle();
-  if (!p) return null;
+    .maybeSingle<ProfileRow>();
+  return p && toLoadedProfile(p);
+}
 
+export function toLoadedProfile(p: ProfileRow): LoadedProfile {
   const kit = p.media_kits.find((k) => k.is_default);
   return {
     isPublic: p.is_public,
