@@ -35,6 +35,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  if (user && ["/login", "/rejestracja"].includes(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL("/app", request.url));
+  }
+
   return response;
 }
 

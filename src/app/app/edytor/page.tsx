@@ -1,17 +1,22 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { PriceType } from "@/lib/format";
+import { KIT_SELECT, toKitData } from "@/lib/kit-data";
 import { PORTFOLIO_LIMIT, type PlatformId } from "@/lib/options";
-import { displayFont } from "@/lib/ui";
 import { AboutForm } from "./about-form";
+import { EditorFrame } from "./editor-frame";
 import { OffersForm } from "./offers-form";
 import { PlatformsForm, type PlatformInitial } from "./platforms-form";
 import { PortfolioForm } from "./portfolio-form";
 
 export const instant = false;
 
-const STEPS = ["O mnie", "Platformy", "Oferta", "Portfolio"] as const;
+const STEPS = [
+  { title: "O mnie", hint: "To pierwsze, co zobaczy marka. Zdjęcie i jedno konkretne zdanie wystarczą." },
+  { title: "Platformy", hint: "Przepisz liczby ze statystyk konta. Dodaj tylko te platformy, na których działasz." },
+  { title: "Oferta", hint: "Co marka może u Ciebie zamówić i za ile? Do pięciu pakietów." },
+  { title: "Portfolio", hint: "Pokaż najlepsze rolki i zdjęcia. Nie masz jeszcze współprac? Dodaj zwykłe treści albo pomiń ten krok." },
+] as const;
 
 const plNumber = (n: number | null) => (n === null ? "" : new Intl.NumberFormat("pl-PL").format(n));
 
@@ -27,33 +32,13 @@ export default async function EditorPage({ searchParams }: PageProps<"/app/edyto
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name, bio, city, region, categories, avatar_url, plan")
+    .select(`region, plan, ${KIT_SELECT}`)
     .eq("id", user.id)
     .maybeSingle();
   if (!profile) redirect("/app/start");
 
   return (
-    <main className="min-h-dvh bg-[#F4F4F6] px-5 py-6 text-[#15151A]">
-      <div className="mx-auto flex max-w-md flex-col gap-5">
-        <div className="flex items-center justify-between">
-          <Link href="/app" className="text-sm font-semibold text-[#4F46E5]">
-            ← Panel
-          </Link>
-          <span className="text-sm font-semibold text-[#5E5E6B]">
-            Krok {step} z {STEPS.length}
-          </span>
-        </div>
-
-        <ol className="grid grid-cols-4 gap-1.5" aria-label="Postęp">
-          {STEPS.map((s, i) => (
-            <li key={s} className={`h-1 rounded ${i < step ? "bg-[#4F46E5]" : "bg-[#DCDCE3]"}`}>
-              <span className="sr-only">{s}</span>
-            </li>
-          ))}
-        </ol>
-
-        <h1 className={`${displayFont} text-2xl font-bold tracking-tight`}>{STEPS[step - 1]}</h1>
-
+    <EditorFrame step={step} steps={STEPS} saved={toKitData(profile)}>
         {step === 1 && (
           <AboutForm
             userId={user.id}
@@ -78,8 +63,7 @@ export default async function EditorPage({ searchParams }: PageProps<"/app/edyto
             limit={profile.plan === "premium" ? PORTFOLIO_LIMIT.premium : PORTFOLIO_LIMIT.free}
           />
         )}
-      </div>
-    </main>
+    </EditorFrame>
   );
 }
 

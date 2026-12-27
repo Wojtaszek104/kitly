@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { initialsOf } from "@/lib/format";
+import { keepForm } from "@/lib/keep-form";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORIES, MAX_CATEGORIES, REGIONS } from "@/lib/options";
 import { cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
 import { saveAbout, type FormState } from "./actions";
+import { useDraft, useLeaveGuard } from "./editor-frame";
 
 type Props = {
   userId: string;
@@ -27,12 +30,18 @@ export function AboutForm({ userId, initial }: Props) {
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const [categories, setCategories] = useState<string[]>(initial.categories);
+  const report = useDraft();
+  const guard = useLeaveGuard();
+
+  useEffect(() => report({ categories, avatarUrl }), [categories, avatarUrl, report]);
 
   async function onAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadError("");
-    if (!file.type.startsWith("image/")) return setUploadError("Wybierz plik graficzny.");
+    if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type)) {
+      return setUploadError("Wybierz zdjęcie JPG, PNG, WebP, GIF lub AVIF.");
+    }
     if (file.size > MAX_AVATAR_MB * 1024 * 1024) return setUploadError(`Maks. ${MAX_AVATAR_MB} MB.`);
 
     setUploading(true);
@@ -51,15 +60,19 @@ export function AboutForm({ userId, initial }: Props) {
     );
   }
 
-  const initials = initial.displayName
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-
   return (
-    <form action={formAction} className="flex flex-col gap-4">
+    <form
+      onSubmit={keepForm(formAction)}
+      onInput={(e) => {
+        const fd = new FormData(e.currentTarget);
+        report({
+          name: String(fd.get("displayName") ?? ""),
+          bio: String(fd.get("bio") ?? ""),
+          place: String(fd.get("city") ?? ""),
+        });
+      }}
+      className="flex flex-col gap-4"
+    >
       <input type="hidden" name="avatarUrl" value={avatarUrl} />
       {categories.map((c) => (
         <input key={c} type="hidden" name="categories" value={c} />
@@ -71,13 +84,13 @@ export function AboutForm({ userId, initial }: Props) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatarUrl} alt="" className="h-20 w-20 rounded-full object-cover" />
           ) : (
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#4F46E5] text-2xl font-bold text-white">
-              {initials}
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-violet text-2xl font-bold text-white">
+              {initialsOf(initial.displayName)}
             </div>
           )}
-          <label className="flex h-11 cursor-pointer items-center rounded-xl border border-[#DCDCE3] px-4 text-sm font-semibold">
+          <label className="flex h-11 cursor-pointer items-center rounded-xl border border-line px-4 text-sm font-semibold transition-colors hover:border-violet has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-violet">
             {uploading ? "Wgrywam…" : avatarUrl ? "Zmień zdjęcie" : "Dodaj zdjęcie"}
-            <input type="file" accept="image/*" className="sr-only" onChange={onAvatarChange} disabled={uploading} />
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="sr-only" onChange={onAvatarChange} disabled={uploading} />
           </label>
         </div>
         {uploadError && <p className="text-sm text-red-700">{uploadError}</p>}
@@ -95,7 +108,7 @@ export function AboutForm({ userId, initial }: Props) {
             rows={3}
             defaultValue={initial.bio}
             placeholder="O czym tworzysz i dla kogo? 1–2 zdania."
-            className="w-full rounded-xl border border-[#DCDCE3] px-4 py-3 text-base font-normal outline-none focus:border-[#4F46E5]"
+            className={`${inputCls} h-auto py-3`}
           />
         </label>
 
@@ -107,7 +120,7 @@ export function AboutForm({ userId, initial }: Props) {
           <label className={labelCls}>
             Województwo
             <select name="region" defaultValue={initial.region} className={inputCls}>
-              <option value="">—</option>
+              <option value="">Wybierz</option>
               {REGIONS.map((r) => (
                 <option key={r} value={r}>
                   {r}
@@ -121,8 +134,8 @@ export function AboutForm({ userId, initial }: Props) {
       <fieldset className={cardCls}>
         <legend className="sr-only">Kategorie</legend>
         <div className="flex items-baseline justify-between">
-          <span className="text-sm font-semibold text-[#33333D]">Kategorie</span>
-          <span className="text-xs text-[#5E5E6B]">
+          <span className="text-sm font-semibold text-ink-soft">Kategorie</span>
+          <span className="text-xs text-dim">
             {categories.length}/{MAX_CATEGORIES}
           </span>
         </div>
@@ -134,11 +147,12 @@ export function AboutForm({ userId, initial }: Props) {
                 key={c}
                 type="button"
                 aria-pressed={on}
+                disabled={!on && categories.length >= MAX_CATEGORIES}
                 onClick={() => toggleCategory(c)}
                 className={
                   on
-                    ? "h-10 rounded-full border border-[#4F46E5] bg-[#E8E7FC] px-4 text-sm font-semibold text-[#3730A3]"
-                    : "h-10 rounded-full border border-[#DCDCE3] bg-white px-4 text-sm text-[#33333D]"
+                    ? "h-11 rounded-full border border-violet bg-violet px-4 text-sm font-semibold text-white transition-colors duration-200"
+                    : "h-11 rounded-full border border-line bg-white px-4 text-sm font-medium text-ink-soft transition-colors duration-200 hover:border-violet disabled:opacity-45"
                 }
               >
                 {c}
@@ -149,13 +163,13 @@ export function AboutForm({ userId, initial }: Props) {
       </fieldset>
 
       {state.error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.error}
         </p>
       )}
 
       <div className="flex gap-3">
-        <Link href="/app" className={secondaryBtnCls}>
+        <Link href="/app" onNavigate={guard} className={secondaryBtnCls}>
           Anuluj
         </Link>
         <button type="submit" disabled={pending || uploading} className={primaryBtnCls}>

@@ -1,26 +1,19 @@
-import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/bricolage-grotesque/index.css";
+import "@fontsource-variable/onest/index.css";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin", "latin-ext"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin", "latin-ext"],
-});
-
 export const metadata: Metadata = {
-  title: "kitly – media kit dla twórców",
-  description: "Zrób media kit w 5 minut i sprawdź, ile wziąć za współpracę.",
+  title: "kitly – media kit i oferta dla twórców",
+  description: "Policz stawkę za współpracę i wyślij marce jeden link: statystyki, oferta z cenami i portfolio.",
 };
+
+export const viewport: Viewport = { themeColor: "#f7f5fe" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pl" className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="pl" className="h-full antialiased">
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }
