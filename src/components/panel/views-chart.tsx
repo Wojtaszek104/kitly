@@ -16,7 +16,7 @@ export function ViewsChart({ data }: { data: DayViews[] }) {
             <span
               className={
                 dense
-                  ? "pointer-events-none absolute -top-7 rounded-md bg-ink px-2 py-0.5 text-sm font-bold whitespace-nowrap text-white opacity-0 group-hover:opacity-100"
+                  ? "pointer-events-none absolute -top-7 rounded-md bg-ink px-2 py-0.5 text-sm font-bold whitespace-nowrap text-surface opacity-0 group-hover:opacity-100"
                   : "text-sm font-bold tabular-nums"
               }
             >

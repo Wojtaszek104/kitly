@@ -86,7 +86,7 @@ export function ContactForm({ handle, name, email, offers, disabled }: Props) {
               <>
                 {" "}
                 Wolisz zwykłego maila?{" "}
-                <a href={`mailto:${email}`} className="font-bold text-violet-deep underline">
+                <a href={`mailto:${email}`} className="font-bold text-link-deep underline">
                   {email}
                 </a>
               </>

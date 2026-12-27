@@ -106,7 +106,7 @@ export function ClientPanel({ client: c, closeHref }: { client: ClientDetails; c
                   label={PLATFORMS.find((x) => x.id === s.platform)?.label ?? s.platform}
                 >
                   {url ? (
-                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-violet hover:underline">
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="text-link hover:underline">
                       @{s.username}
                     </a>
                   ) : (

@@ -29,7 +29,7 @@ export function Accounts({ items }: { items: ProfileView["accounts"] }) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="text-lg font-bold">{a.label}</h3>
         {a.url && (
-          <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-bold text-violet hover:underline">
+          <a href={a.url} target="_blank" rel="noopener noreferrer" className="font-bold text-link hover:underline">
             @{a.username}
           </a>
         )}
@@ -97,7 +97,7 @@ export function Portfolio({ items, wide = false }: { items: ProfileView["portfol
             >
               <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
                 <circle cx="18" cy="18" r="18" fill="var(--color-tag)" />
-                <path d="M14 11.5v13l10.5-6.5z" fill="var(--color-ink)" />
+                <path d="M14 11.5v13l10.5-6.5z" fill="var(--color-on-tag)" />
               </svg>
               <span className="font-bold break-words">{i.title || "Zobacz publikację"}</span>
             </a>

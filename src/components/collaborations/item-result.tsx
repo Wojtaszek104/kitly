@@ -7,7 +7,7 @@ export function ItemResult({ item: i }: { item: CollaborationItem }) {
       <div className="min-w-0">
         <p className="font-bold">{itemLabel(i.kind)}</p>
         {i.url ? (
-          <a href={i.url} target="_blank" rel="noopener noreferrer" className="font-bold text-violet hover:underline">
+          <a href={i.url} target="_blank" rel="noopener noreferrer" className="font-bold text-link hover:underline">
             Otwórz publikację
           </a>
         ) : (

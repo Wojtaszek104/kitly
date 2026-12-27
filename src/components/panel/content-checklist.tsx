@@ -39,13 +39,13 @@ export function ContentChecklist({ kit, editable = true }: { kit: KitData; edita
               </span>
               {t.label}
               {!t.done && <span className="sr-only"> (do uzupełnienia)</span>}
-              {editable && <span className="ml-auto text-sm text-violet">{t.done ? "Edytuj" : "Uzupełnij"}</span>}
+              {editable && <span className="ml-auto text-sm text-link">{t.done ? "Edytuj" : "Uzupełnij"}</span>}
             </>
           );
           return (
             <li key={t.label} className="border-b border-line last:border-0">
               {editable ? (
-                <Link href={`/app/edytor?krok=${t.step}`} className={cx(row, "transition-colors hover:text-violet")}>
+                <Link href={`/app/edytor?krok=${t.step}`} className={cx(row, "transition-colors hover:text-link")}>
                   {content}
                 </Link>
               ) : (

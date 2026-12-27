@@ -1,9 +1,9 @@
 import { cx } from "@/lib/cx";
 
 const TONES = {
-  error: "bg-red-50 text-red-800",
+  error: "bg-danger-soft text-danger",
   success: "bg-leaf text-leaf-deep",
-  notice: "bg-tag text-ink",
+  notice: "bg-tag text-on-tag",
 };
 
 /** Nic nie renderuje bez treści, więc można go wstawić bez warunku. */

@@ -37,9 +37,9 @@ export default async function PublicProfile({ params }: PageProps<"/[handle]">) 
   const { view, isPublic, kitId, template } = profile;
 
   return (
-    <main className="min-h-dvh bg-white">
+    <main className="min-h-dvh bg-surface">
       {!isPublic && (
-        <p className="bg-tag px-5 py-3 text-center text-sm font-bold">
+        <p className="bg-tag text-on-tag px-5 py-3 text-center text-sm font-bold">
           To podgląd. Profil widzisz tylko Ty.{" "}
           <Link href="/app/profil" className="underline">
             Wróć do panelu

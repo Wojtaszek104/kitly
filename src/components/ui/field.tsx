@@ -1,7 +1,7 @@
 import { cx } from "@/lib/cx";
 
 const control =
-  "w-full min-w-0 rounded-xl border border-line bg-white px-4 text-base font-medium text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-edge hover:border-edge focus:border-violet focus:shadow-[0_0_0_4px_var(--color-lilac)] focus:outline-none";
+  "w-full min-w-0 rounded-xl border border-line bg-surface px-4 text-base font-medium text-ink transition-[border-color,box-shadow] duration-200 placeholder:text-edge hover:border-edge focus:border-violet focus:shadow-[0_0_0_4px_var(--color-lilac)] focus:outline-none";
 
 /** Podpis + pole. Label obejmuje pole, więc nie trzeba pilnować id. */
 export function Field({
@@ -41,7 +41,7 @@ export function PrefixInput({ prefix, className, ...rest }: React.ComponentProps
   return (
     <span
       className={cx(
-        "flex h-12 items-center rounded-xl border border-line bg-white px-4 text-base font-medium focus-within:border-violet focus-within:shadow-[0_0_0_4px_var(--color-lilac)]",
+        "flex h-12 items-center rounded-xl border border-line bg-surface px-4 text-base font-medium focus-within:border-violet focus-within:shadow-[0_0_0_4px_var(--color-lilac)]",
         className,
       )}
     >

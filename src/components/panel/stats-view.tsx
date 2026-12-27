@@ -38,7 +38,10 @@ export function StatsView({ rows, messages, days, base, children }: Props) {
             <p className="mt-1 font-display text-7xl leading-none font-black tracking-tight tabular-nums">{views}</p>
             <p className="mt-2 text-ink-soft">{describeChange(views, before, days)}</p>
           </div>
-          <Link href={`${base}/wiadomosci`} className="rounded-2xl bg-lilac px-5 py-4 transition-colors hover:bg-tag">
+          <Link
+            href={`${base}/wiadomosci`}
+            className="rounded-2xl bg-lilac px-5 py-4 transition-colors hover:bg-tag hover:text-on-tag"
+          >
             <span className="block font-display text-3xl leading-none font-black tabular-nums">{messages}</span>
             <span className="mt-1 block text-sm font-bold">Wiadomości od marek</span>
           </Link>

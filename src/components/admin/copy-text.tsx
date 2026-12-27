@@ -14,7 +14,7 @@ export function CopyText({ text, label = text }: { text: string; label?: string 
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="max-w-full cursor-copy text-right font-semibold break-all hover:text-violet"
+      className="max-w-full cursor-copy text-right font-semibold break-all hover:text-link"
     >
       <span aria-live="polite">{copied ? "Skopiowano" : label}</span>
     </button>

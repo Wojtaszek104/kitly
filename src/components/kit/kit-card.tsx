@@ -41,7 +41,7 @@ export function KitAbout({ kit }: { kit: KitData }) {
       {kit.categories.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {kit.categories.map((c) => (
-            <li key={c} className="part-in rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-violet-deep">
+            <li key={c} className="part-in rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-link-deep">
               {c}
             </li>
           ))}
@@ -95,7 +95,7 @@ export function KitPortfolio({ kit }: { kit: KitData }) {
           ) : (
             <span
               className={`flex aspect-[4/5] w-full items-end rounded-xl p-2 text-xs leading-tight font-semibold break-words ${
-                ["bg-lilac", "bg-tag", "bg-leaf"][i % 3]
+                ["bg-lilac", "bg-tag text-on-tag", "bg-leaf"][i % 3]
               }`}
             >
               {p.title || "Rolka"}
@@ -110,7 +110,7 @@ export function KitPortfolio({ kit }: { kit: KitData }) {
 /** Miniatura profilu: na stronie głównej, w kreatorze i w panelu. */
 export function KitCard({ kit, hints = false }: { kit: KitData; hints?: boolean }) {
   return (
-    <div className="flex flex-col gap-4 rounded-[2rem] border border-line bg-white p-5 text-ink shadow-[0_32px_64px_-32px_rgb(33_18_63/0.35)]">
+    <div className="flex flex-col gap-4 rounded-[2rem] border border-line bg-surface p-5 text-ink shadow-[0_32px_64px_-32px_rgb(33_18_63/0.35)]">
       <KitIdentity kit={kit} />
       <KitAbout kit={kit} />
       {kit.accounts.length > 0 ? <KitStats kit={kit} /> : hints && <Missing>Tu pojawią się Twoje statystyki</Missing>}

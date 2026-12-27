@@ -19,7 +19,7 @@ export function ClaimForm() {
 
   return (
     <form onSubmit={submit} noValidate className="flex w-full max-w-xl flex-col gap-3">
-      <div className="flex flex-col gap-2 rounded-2xl bg-white p-2 sm:flex-row">
+      <div className="flex flex-col gap-2 rounded-2xl bg-surface p-2 sm:flex-row">
         <label className="flex h-12 min-w-0 flex-1 items-center rounded-xl px-3 text-lg focus-within:shadow-[0_0_0_3px_var(--color-violet)]">
           <span className="sr-only">Twój nick</span>
           <span aria-hidden="true" className="text-dim">
@@ -37,7 +37,7 @@ export function ClaimForm() {
         </label>
         <button
           type="submit"
-          className="h-12 rounded-xl bg-ink px-6 font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-violet-deep active:scale-[0.98]"
+          className="h-12 rounded-xl bg-ink px-6 font-semibold text-surface transition-[background-color,transform] duration-200 hover:bg-violet-deep hover:text-white active:scale-[0.98]"
         >
           Załóż konto
         </button>

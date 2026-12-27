@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/red-hat-display/index.css";
+import { ThemeKeeper } from "@/components/theme/theme-keeper";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,8 +12,11 @@ export const viewport: Viewport = { themeColor: "#f7f5fe" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pl" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+    <html lang="pl" data-theme="light" className="h-full antialiased" suppressHydrationWarning>
+      <body className="flex min-h-full flex-col">
+        <ThemeKeeper />
+        {children}
+      </body>
     </html>
   );
 }

@@ -5,7 +5,7 @@ export type AccountsPoint = { start: string; creator: number; company: number; n
 // Fiolet i pomarańcz przeszły test rozróżnialności dla daltonistów, szary to tło („jeszcze nikt”).
 const SERIES = [
   { key: "creator", label: "Twórcy", color: "bg-violet" },
-  { key: "company", label: "Firmy i agencje", color: "bg-[#d97706]" },
+  { key: "company", label: "Firmy i agencje", color: "bg-amber" },
   { key: "none", label: "Bez dokończonej rejestracji", color: "bg-line" },
 ] as const;
 
@@ -78,7 +78,7 @@ export function AccountsChart({ data, unit }: { data: AccountsPoint[]; unit: key
                 </div>
                 <div
                   className={cx(
-                    "pointer-events-none absolute top-0 z-10 hidden w-max rounded-xl bg-ink px-4 py-3 text-sm text-white shadow-xl group-hover:block",
+                    "pointer-events-none absolute top-0 z-10 hidden w-max rounded-xl bg-ink px-4 py-3 text-sm text-surface shadow-xl group-hover:block",
                     i < data.length / 2 ? "left-full" : "right-full",
                   )}
                 >
@@ -109,12 +109,12 @@ export function AccountsChart({ data, unit }: { data: AccountsPoint[]; unit: key
       </div>
 
       <details className="mt-4">
-        <summary className="inline-block cursor-pointer py-2 text-sm font-bold text-violet hover:underline">
+        <summary className="inline-block cursor-pointer py-2 text-sm font-bold text-link hover:underline">
           Pokaż w tabeli
         </summary>
         <div className="max-h-80 overflow-auto">
           <table className="w-full text-left text-sm tabular-nums">
-            <thead className="sticky top-0 bg-white">
+            <thead className="sticky top-0 bg-surface">
               <tr className="border-b border-line">
                 <th className="py-2 pr-4">Okres</th>
                 {SERIES.map((s) => (

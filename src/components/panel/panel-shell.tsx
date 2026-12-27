@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Logo } from "@/components/brand/logo";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -20,14 +21,17 @@ type Props = {
 /** Wspólny szkielet paneli: menu po lewej, na telefonie pasek na dole. */
 export function PanelShell({ nav, home, tag, user, switchTo, wide = false, children }: Props) {
   return (
-    <div className={cx("min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]", wide && "bg-white")}>
-      <aside className="border-line bg-white max-lg:border-b lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-8 lg:border-r lg:p-4">
+    <div className={cx("min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]", wide && "bg-surface")}>
+      <aside className="border-line bg-surface max-lg:border-b lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-8 lg:border-r lg:p-4">
         <div className="flex h-16 items-center justify-between gap-3 px-5 lg:h-auto lg:px-3 lg:pt-3">
           <span className="flex items-center gap-3">
             <Logo href={home} />
-            {tag && <span className="rounded-md bg-ink px-2 py-0.5 text-xs font-bold text-white">{tag}</span>}
+            {tag && (
+              <span className="max-sm:hidden rounded-md bg-ink px-2 py-0.5 text-xs font-bold text-surface">{tag}</span>
+            )}
           </span>
           <span className="flex items-center lg:hidden">
+            <ThemeToggle />
             {switchTo && (
               <ButtonLink href={switchTo.href} variant="quiet" size="sm">
                 {switchTo.label}
@@ -56,6 +60,7 @@ export function PanelShell({ nav, home, tag, user, switchTo, wide = false, child
               {switchTo.label}
             </ButtonLink>
           )}
+          <ThemeToggle label className="w-full" />
           <form action={signOut}>
             <Button type="submit" variant="quiet" size="sm" className="w-full justify-start! px-3!">
               Wyloguj

@@ -4,7 +4,7 @@ export default function NotFound() {
     <main className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-mist px-5 text-center text-ink">
       <h1 className="font-display text-4xl font-extrabold tracking-tight">Nie ma takiej strony</h1>
       <p className="text-dim">Profil nie istnieje albo twórca go ukrył.</p>
-      <Link href="/" className="font-semibold text-violet">
+      <Link href="/" className="font-semibold text-link">
         Przejdź na stronę główną
       </Link>
     </main>

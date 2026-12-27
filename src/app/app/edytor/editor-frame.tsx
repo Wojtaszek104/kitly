@@ -5,6 +5,7 @@ import { createContext, use, useCallback, useState, ViewTransition } from "react
 import { KitCard, type KitData } from "@/components/kit/kit-card";
 import { ButtonLink } from "@/components/ui/button";
 import { PageTitle } from "@/components/ui/heading";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Logo } from "@/components/brand/logo";
 
 type NavEvent = { preventDefault: () => void };
@@ -44,9 +45,12 @@ export function EditorFrame({ step, steps, saved, children }: Props) {
           <header className="sticky top-0 z-10 border-b border-line bg-mist">
             <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5">
               <Logo href="/app" />
-              <ButtonLink href="/app/profil" onNavigate={guard} variant="quiet" size="sm">
-                Wróć do panelu
-              </ButtonLink>
+              <div className="flex items-center gap-1">
+                <ThemeToggle />
+                <ButtonLink href="/app/profil" onNavigate={guard} variant="quiet" size="sm">
+                  Wróć do panelu
+                </ButtonLink>
+              </div>
             </div>
           </header>
 
@@ -63,7 +67,7 @@ export function EditorFrame({ step, steps, saved, children }: Props) {
                           onNavigate={guard}
                           transitionTypes={n < step ? ["nav-back"] : []}
                           aria-current={n === step ? "step" : undefined}
-                          className={`flex flex-col gap-2 py-2 text-xs font-semibold transition-colors sm:text-sm ${n === step ? "text-ink" : "text-dim hover:text-violet"}`}
+                          className={`flex flex-col gap-2 py-2 text-xs font-semibold transition-colors sm:text-sm ${n === step ? "text-ink" : "text-dim hover:text-link"}`}
                         >
                           <span className="h-1.5 overflow-hidden rounded-full bg-lilac">
                             <span

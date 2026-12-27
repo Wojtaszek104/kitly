@@ -76,7 +76,7 @@ export function AuthForm({ mode, nick, linkError, initialAccount = "creator" }: 
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="h-11 self-start font-semibold text-violet hover:underline"
+          className="h-11 self-start font-semibold text-link hover:underline"
         >
           Zmień adres lub wyślij ponownie
         </button>
@@ -122,7 +122,7 @@ export function AuthForm({ mode, nick, linkError, initialAccount = "creator" }: 
       </form>
       <p className="text-ink-soft">
         {signup ? "Masz już konto? " : "Nie masz konta? "}
-        <Link href={signup ? "/login" : "/rejestracja"} className="font-semibold text-violet hover:underline">
+        <Link href={signup ? "/login" : "/rejestracja"} className="font-semibold text-link hover:underline">
           {signup ? "Zaloguj się" : "Załóż konto"}
         </Link>
       </p>
