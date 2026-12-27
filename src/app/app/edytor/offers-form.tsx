@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { PRICE_TYPES, type PriceType } from "@/lib/format";
 import { keepForm } from "@/lib/keep-form";
 import { draftPrice } from "@/lib/kit-data";
 import { MAX_OFFERS } from "@/lib/options";
-import { addBtnCls, cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
+import { Alert } from "@/components/ui/alert";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { Field, Input, Select } from "@/components/ui/field";
 import { saveOffers, type FormState } from "./actions";
 import { useDraft, useLeaveGuard } from "./editor-frame";
 
@@ -22,14 +25,11 @@ export function OffersForm({ initial }: { initial: OfferItem[] }) {
 
   useEffect(
     () => report({ offers: items.map((o) => ({ id: o.id, title: o.title, price: draftPrice(o.priceType, o.price) })) }),
-    [items, report]
+    [items, report],
   );
 
   const add = (title = "") =>
-    setItems((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), title, description: "", priceType: "from", price: "" },
-    ]);
+    setItems((prev) => [...prev, { id: crypto.randomUUID(), title, description: "", priceType: "from", price: "" }]);
   const update = (id: string, patch: Partial<OfferItem>) =>
     setItems((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
   const remove = (id: string) => setItems((prev) => prev.filter((o) => o.id !== id));
@@ -41,109 +41,96 @@ export function OffersForm({ initial }: { initial: OfferItem[] }) {
       <input type="hidden" name="items" value={JSON.stringify(items)} />
 
       {items.map((o, i) => (
-        <fieldset key={o.id} className={`${cardCls} part-in`}>
+        <Card as="fieldset" key={o.id} className="part-in">
           <legend className="sr-only">Pakiet {i + 1}</legend>
           <div className="flex items-center justify-between">
-            <span className="font-(family-name:--font-display) text-xl font-bold">Pakiet {i + 1}</span>
-            <button
-              type="button"
+            <span className="font-display text-xl font-extrabold">Pakiet {i + 1}</span>
+            <Button
+              variant="danger"
+              size="sm"
+              className="-mr-3"
               onClick={() => remove(o.id)}
               aria-label={`Usuń pakiet ${i + 1}`}
-              className="-mr-3 h-11 px-3 text-sm font-semibold text-red-700 hover:underline"
             >
               Usuń
-            </button>
+            </Button>
           </div>
-          <label className={labelCls}>
-            Nazwa
-            <input
+          <Field label="Nazwa">
+            {" "}
+            <Input
               value={o.title}
               maxLength={80}
               onChange={(e) => update(o.id, { title: e.target.value })}
               placeholder="np. 1 rolka na Instagramie"
-              className={inputCls}
             />
-          </label>
-          <label className={labelCls}>
-            Co zawiera
-            <input
+          </Field>
+          <Field label="Co zawiera">
+            {" "}
+            <Input
               value={o.description}
               maxLength={200}
               onChange={(e) => update(o.id, { description: e.target.value })}
               placeholder="np. link w bio na 7 dni"
-              className={inputCls}
             />
-          </label>
+          </Field>
           <div className="grid grid-cols-2 gap-3">
-            <label className={labelCls}>
-              Rodzaj ceny
-              <select
-                value={o.priceType}
-                onChange={(e) => update(o.id, { priceType: e.target.value as PriceType })}
-                className={inputCls}
-              >
+            <Field label="Rodzaj ceny">
+              {" "}
+              <Select value={o.priceType} onChange={(e) => update(o.id, { priceType: e.target.value as PriceType })}>
                 {PRICE_TYPES.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.label}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </Field>
             {o.priceType !== "barter" && (
-              <label className={labelCls}>
-                Kwota (zł)
-                <input
+              <Field label="Kwota (zł)">
+                {" "}
+                <Input
                   value={o.price}
                   inputMode="numeric"
                   onChange={(e) => update(o.id, { price: e.target.value })}
                   placeholder="350"
-                  className={inputCls}
                 />
-              </label>
+              </Field>
             )}
           </div>
-        </fieldset>
+        </Card>
       ))}
 
       {items.length < MAX_OFFERS && (
         <div className="flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={() => add()}
-            className={addBtnCls}
-          >
+          <Button variant="dashed" onClick={() => add()}>
             Dodaj pakiet
-          </button>
+          </Button>
           {unused.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {unused.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => add(s)}
-                  className="h-11 rounded-full border border-line bg-white px-4 text-sm font-medium text-ink-soft transition-colors duration-200 hover:border-violet hover:text-violet-deep"
-                >
+                <Chip key={s} onClick={() => add(s)}>
                   + {s}
-                </button>
+                </Chip>
               ))}
             </div>
           )}
         </div>
       )}
 
-      {state.error && (
-        <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
-          {state.error}
-        </p>
-      )}
+      <Alert>{state.error}</Alert>
 
       <div className="flex gap-3">
-        <Link href="/app/edytor?krok=2" onNavigate={guard} transitionTypes={["nav-back"]} className={secondaryBtnCls}>
+        <ButtonLink
+          href="/app/edytor?krok=2"
+          onNavigate={guard}
+          transitionTypes={["nav-back"]}
+          variant="plain"
+          className="flex-1"
+        >
           Wstecz
-        </Link>
-        <button type="submit" disabled={pending} className={primaryBtnCls}>
+        </ButtonLink>
+        <Button type="submit" disabled={pending} className="flex-[2]">
           {pending ? "Zapisuję…" : "Dalej: portfolio"}
-        </button>
+        </Button>
       </div>
     </form>
   );

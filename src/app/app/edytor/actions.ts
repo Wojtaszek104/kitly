@@ -2,19 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/session";
 import { AGE_RANGES, CATEGORIES, MAX_CATEGORIES, MAX_OFFERS, PLATFORMS, PORTFOLIO_LIMIT, REGIONS } from "@/lib/options";
 
 export type FormState = { error?: string };
-
-async function requireUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  return { supabase, user };
-}
 
 function dbError(error: { code?: string; message: string }): FormState {
   console.error("[edytor] Supabase error:", error);
@@ -139,9 +130,7 @@ export async function savePlatforms(_prev: FormState, formData: FormData): Promi
   const del = await supabase.from("social_accounts").delete().eq("profile_id", user.id);
   if (del.error) return dbError(del.error);
 
-  const ins = await supabase
-    .from("social_accounts")
-    .insert(rows.map((r) => ({ ...r, profile_id: user.id })));
+  const ins = await supabase.from("social_accounts").insert(rows.map((r) => ({ ...r, profile_id: user.id })));
   if (ins.error) return dbError(ins.error);
 
   redirect("/app/edytor?krok=3");
@@ -169,7 +158,7 @@ const offersSchema = z
       })
       .refine((o) => o.priceType === "barter" || (o.price !== null && o.price > 0), {
         message: "Podaj cenę pakietu albo wybierz barter.",
-      })
+      }),
   )
   .min(1, "Dodaj przynajmniej jeden pakiet.")
   .max(MAX_OFFERS, `Możesz dodać maks. ${MAX_OFFERS} pakietów.`);
@@ -202,7 +191,7 @@ const portfolioSchema = z
       kind: z.enum(["image", "link"]),
       url: z.url({ protocol: /^https?$/, error: "Wklej pełny link, zaczynający się od https://" }).max(500),
       brandName: z.string().trim().max(60),
-    })
+    }),
   )
   .max(PORTFOLIO_LIMIT.premium);
 
@@ -230,5 +219,5 @@ export async function savePortfolio(_prev: FormState, formData: FormData): Promi
   }
   if (error) return dbError(error);
 
-  redirect("/app");
+  redirect("/app/profil");
 }

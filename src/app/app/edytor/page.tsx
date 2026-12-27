@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import type { PriceType } from "@/lib/format";
 import { KIT_SELECT, toKitData } from "@/lib/kit-data";
@@ -15,7 +16,10 @@ const STEPS = [
   { title: "O mnie", hint: "To pierwsze, co zobaczy marka. Zdjęcie i jedno konkretne zdanie wystarczą." },
   { title: "Platformy", hint: "Przepisz liczby ze statystyk konta. Dodaj tylko te platformy, na których działasz." },
   { title: "Oferta", hint: "Co marka może u Ciebie zamówić i za ile? Do pięciu pakietów." },
-  { title: "Portfolio", hint: "Pokaż najlepsze rolki i zdjęcia. Nie masz jeszcze współprac? Dodaj zwykłe treści albo pomiń ten krok." },
+  {
+    title: "Portfolio",
+    hint: "Pokaż najlepsze rolki i zdjęcia. Nie masz jeszcze współprac? Dodaj zwykłe treści albo pomiń ten krok.",
+  },
 ] as const;
 
 const plNumber = (n: number | null) => (n === null ? "" : new Intl.NumberFormat("pl-PL").format(n));
@@ -24,11 +28,7 @@ export default async function EditorPage({ searchParams }: PageProps<"/app/edyto
   const { krok } = await searchParams;
   const step = Math.min(Math.max(Number(krok) || 1, 1), STEPS.length);
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { supabase, user } = await requireUser();
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -39,30 +39,30 @@ export default async function EditorPage({ searchParams }: PageProps<"/app/edyto
 
   return (
     <EditorFrame step={step} steps={STEPS} saved={toKitData(profile)}>
-        {step === 1 && (
-          <AboutForm
-            userId={user.id}
-            initial={{
-              displayName: profile.display_name ?? "",
-              bio: profile.bio ?? "",
-              city: profile.city ?? "",
-              region: profile.region ?? "",
-              categories: profile.categories ?? [],
-              avatarUrl: profile.avatar_url ?? "",
-            }}
-          />
-        )}
+      {step === 1 && (
+        <AboutForm
+          userId={user.id}
+          initial={{
+            displayName: profile.display_name ?? "",
+            bio: profile.bio ?? "",
+            city: profile.city ?? "",
+            region: profile.region ?? "",
+            categories: profile.categories ?? [],
+            avatarUrl: profile.avatar_url ?? "",
+          }}
+        />
+      )}
 
-        {step === 2 && <PlatformsStep userId={user.id} />}
+      {step === 2 && <PlatformsStep userId={user.id} />}
 
-        {step === 3 && <OffersStep userId={user.id} />}
+      {step === 3 && <OffersStep userId={user.id} />}
 
-        {step === 4 && (
-          <PortfolioStep
-            userId={user.id}
-            limit={profile.plan === "premium" ? PORTFOLIO_LIMIT.premium : PORTFOLIO_LIMIT.free}
-          />
-        )}
+      {step === 4 && (
+        <PortfolioStep
+          userId={user.id}
+          limit={profile.plan === "premium" ? PORTFOLIO_LIMIT.premium : PORTFOLIO_LIMIT.free}
+        />
+      )}
     </EditorFrame>
   );
 }
@@ -71,7 +71,9 @@ async function PlatformsStep({ userId }: { userId: string }) {
   const supabase = await createClient();
   const { data: accounts } = await supabase
     .from("social_accounts")
-    .select("platform, username, followers, avg_views, engagement_rate, audience_female_pct, audience_age, audience_top_city, stats_as_of")
+    .select(
+      "platform, username, followers, avg_views, engagement_rate, audience_female_pct, audience_age, audience_top_city, stats_as_of",
+    )
     .eq("profile_id", userId);
 
   const initial: Partial<Record<PlatformId, PlatformInitial>> = {};

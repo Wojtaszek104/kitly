@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { KitCard } from "@/components/kit/kit-card";
 import { SAMPLE_KIT } from "@/components/kit/sample";
 import { compactNumber } from "@/lib/format";
 import { estimateRate, FORMATS, sliderToViews, type FormatId } from "@/lib/rates";
-import { violetBtn } from "@/lib/ui";
+import { ButtonLink } from "@/components/ui/button";
 
 const pl = new Intl.NumberFormat("pl-PL", { useGrouping: "always" });
 
@@ -23,7 +22,11 @@ export function HeroCalculator() {
     accounts: [
       {
         label: format === "tt" ? "TikTok" : "Instagram",
-        stats: [["Obserwujący", "8,4 tys."], ["Wyświetlenia", compactNumber(views)], ["Reakcje", "4,8%"]] as [string, string][],
+        stats: [
+          ["Obserwujący", "8,4 tys."],
+          ["Wyświetlenia", compactNumber(views)],
+          ["Reakcje", "4,8%"],
+        ] as [string, string][],
       },
     ],
     offers: [{ id: format, title: label, price: `od ${pl.format(rate.low)} zł` }, SAMPLE_KIT.offers[2]],
@@ -33,16 +36,19 @@ export function HeroCalculator() {
     <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pt-10 pb-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20 lg:pt-16 lg:pb-28">
       <div className="flex flex-col gap-8">
         <div className="rise flex flex-col gap-5">
-          <h1 className="font-(family-name:--font-display) text-5xl leading-[0.98] font-extrabold tracking-[-0.035em] sm:text-7xl">
+          <h1 className="font-display text-5xl leading-[0.98] font-extrabold tracking-[-0.035em] sm:text-7xl">
             Ile wziąć za rolkę?
           </h1>
           <p className="max-w-[34rem] text-lg text-ink-soft">
-            Policz stawkę, dodaj ją do swojej oferty i wyślij marce jeden link. Zobaczy w nim Twoje statystyki,
-            ceny i portfolio.
+            Policz stawkę, dodaj ją do swojej oferty i wyślij marce jeden link. Zobaczy w nim Twoje statystyki, ceny i
+            portfolio.
           </p>
         </div>
 
-        <div className="rise flex flex-col gap-6 rounded-3xl bg-lilac p-5 sm:p-7" style={{ "--i": 1 } as React.CSSProperties}>
+        <div
+          className="rise flex flex-col gap-6 rounded-3xl bg-lilac p-5 sm:p-7"
+          style={{ "--i": 1 } as React.CSSProperties}
+        >
           <fieldset>
             <legend className="mb-2.5 text-sm font-semibold">Co publikujesz</legend>
             <div className="flex flex-wrap gap-2">
@@ -70,7 +76,7 @@ export function HeroCalculator() {
               <label htmlFor="views" className="text-sm font-semibold">
                 Średnia liczba wyświetleń
               </label>
-              <span className="font-(family-name:--font-display) text-xl font-bold tabular-nums">{pl.format(views)}</span>
+              <span className="font-display text-xl font-bold tabular-nums">{pl.format(views)}</span>
             </div>
             <input
               id="views"
@@ -87,20 +93,20 @@ export function HeroCalculator() {
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div aria-live="polite">
               <p className="text-sm font-semibold">Wstępny szacunek</p>
-              <p className="font-(family-name:--font-display) text-4xl leading-tight font-extrabold tracking-tight tabular-nums sm:text-5xl">
+              <p className="font-display text-4xl leading-tight font-extrabold tracking-tight tabular-nums sm:text-5xl">
                 {pl.format(rate.low)}–{pl.format(rate.high)} zł
               </p>
             </div>
-            <Link href="/rejestracja" className={violetBtn}>
-              Dodaj do oferty
-            </Link>
+            <ButtonLink href="/rejestracja">Dodaj do oferty</ButtonLink>
           </div>
         </div>
       </div>
 
       <figure className="rise mx-auto w-full max-w-sm" style={{ "--i": 2 } as React.CSSProperties}>
         <KitCard kit={kit} />
-        <figcaption className="mt-4 text-center text-sm text-dim">Przykładowy profil. Zmienia się razem z suwakiem.</figcaption>
+        <figcaption className="mt-4 text-center text-sm text-dim">
+          Przykładowy profil. Zmienia się razem z suwakiem.
+        </figcaption>
       </figure>
     </section>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function CopyLink({ path }: { path: string }) {
   const [copied, setCopied] = useState(false);
@@ -12,13 +13,8 @@ export function CopyLink({ path }: { path: string }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="h-12 flex-1 rounded-xl bg-ink px-4 font-semibold text-white transition-[background-color,transform] duration-200 hover:bg-violet-deep active:scale-[0.98]"
-      aria-live="polite"
-    >
+    <Button variant="dark" onClick={copy} className="min-w-40" aria-live="polite">
       {copied ? "Skopiowano" : "Kopiuj link"}
-    </button>
+    </Button>
   );
 }

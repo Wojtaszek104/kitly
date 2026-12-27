@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { KitAbout, KitCard, KitIdentity, KitOffers, KitPortfolio, KitStats, type KitData } from "@/components/kit/kit-card";
+import {
+  KitAbout,
+  KitCard,
+  KitIdentity,
+  KitOffers,
+  KitPortfolio,
+  KitStats,
+  type KitData,
+} from "@/components/kit/kit-card";
 import { SAMPLE_KIT as K } from "@/components/kit/sample";
 
 const EMPTY: KitData = { ...K, bio: "", categories: [], accounts: [], offers: [], portfolio: [] };
@@ -48,7 +56,7 @@ export function Story() {
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i));
       },
-      { rootMargin: "-45% 0px -45% 0px" }
+      { rootMargin: "-45% 0px -45% 0px" },
     );
     refs.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
@@ -57,7 +65,7 @@ export function Story() {
   return (
     <section id="jak-to-dziala" className="border-t border-line bg-white">
       <div className="mx-auto w-full max-w-6xl px-5 pt-20 pb-20 lg:pt-28 lg:pb-10">
-        <h2 className="max-w-3xl font-(family-name:--font-display) text-4xl leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-6xl">
+        <h2 className="max-w-3xl font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-6xl">
           Profil składasz w cztery kroki
         </h2>
         <div className="mt-12 grid gap-16 lg:mt-0 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
@@ -76,12 +84,12 @@ export function Story() {
                 >
                   <span
                     aria-hidden="true"
-                    className="font-(family-name:--font-display) text-6xl leading-[0.85] font-extrabold text-violet sm:text-7xl"
+                    className="font-display text-6xl leading-[0.85] font-extrabold text-violet sm:text-7xl"
                   >
                     {i + 1}
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-3">
-                    <h3 className="font-(family-name:--font-display) text-2xl font-bold tracking-tight sm:text-3xl">{s.title}</h3>
+                    <h3 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">{s.title}</h3>
                     <p className="max-w-md text-lg text-ink-soft">{s.text}</p>
                     <div className="scroll-in mt-3 flex max-w-sm flex-col gap-4 rounded-3xl border border-line bg-white p-5 lg:hidden">
                       {s.part}

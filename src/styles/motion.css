@@ -1,0 +1,89 @@
+/* ---------- Ruch ---------- */
+.part-in {
+  animation: part-in 520ms var(--ease-out-soft) both;
+}
+@keyframes part-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+.rise {
+  animation: part-in 600ms var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+/* Bloki wjeżdżają razem z przewijaniem. Bez wsparcia przeglądarki są po prostu widoczne. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-in {
+      animation: scroll-in linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 75%;
+    }
+    .scroll-left {
+      --from-x: -56px;
+    }
+    .scroll-right {
+      --from-x: 56px;
+    }
+  }
+}
+@keyframes scroll-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 36px));
+  }
+}
+
+/* Kroki kreatora: stary odjeżdża, nowy wjeżdża z odpowiedniej strony. */
+::view-transition-old(.step-forward) {
+  animation: 160ms ease-in both step-out;
+  --to: -40px;
+}
+::view-transition-new(.step-forward) {
+  animation: 420ms var(--ease-out-soft) 90ms both step-in;
+  --start: 72px;
+}
+::view-transition-old(.step-back) {
+  animation: 160ms ease-in both step-out;
+  --to: 40px;
+}
+::view-transition-new(.step-back) {
+  animation: 420ms var(--ease-out-soft) 90ms both step-in;
+  --start: -72px;
+}
+@keyframes step-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--to));
+  }
+}
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--start));
+  }
+}
+
+/* Miniatury szablonów są nieruchome. */
+.still *,
+.still *::before {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}

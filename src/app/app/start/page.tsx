@@ -23,7 +23,7 @@ export default async function StartPage() {
     <AuthShell>
       <div className="rise flex flex-col gap-7">
         <div className="flex flex-col gap-2">
-          <h1 className="font-(family-name:--font-display) text-4xl font-extrabold tracking-tight sm:text-5xl">Wybierz swój link</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Wybierz swój link</h1>
           <p className="text-lg text-ink-soft">Pod tym adresem marki zobaczą Twój profil.</p>
         </div>
         <StartForm nick={nick.success ? nick.data : ""} />
