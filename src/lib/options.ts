@@ -21,3 +21,6 @@ export const PLATFORMS = [
 export type PlatformId = (typeof PLATFORMS)[number]["id"];
 
 export const MAX_CATEGORIES = 3;
+
+export const MAX_OFFERS = 5;
+export const PORTFOLIO_LIMIT = { free: 6, premium: 50 } as const;
