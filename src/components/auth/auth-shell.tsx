@@ -1,6 +1,6 @@
 import { KitCard } from "@/components/kit/kit-card";
 import { SAMPLE_KIT } from "@/components/kit/sample";
-import { Logo } from "@/components/logo";
+import { Logo } from "@/components/brand/logo";
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (

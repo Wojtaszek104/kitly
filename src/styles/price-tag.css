@@ -1,0 +1,43 @@
+/* ---------- Metka z ceną: znak rozpoznawczy kitly ---------- */
+.price-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-tag);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  padding: 0.5em 0.8em 0.5em 1.75em;
+  clip-path: polygon(0.95em 0, 100% 0, 100% 100%, 0.95em 100%, 0 50%);
+}
+.price-tag::before {
+  content: "";
+  position: absolute;
+  left: 0.95em;
+  top: 50%;
+  width: 0.36em;
+  height: 0.36em;
+  margin-top: -0.18em;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.tag-swing {
+  transform-origin: 6% 50%;
+  animation: tag-swing 700ms var(--ease-out-soft);
+}
+@keyframes tag-swing {
+  0% {
+    transform: rotate(-7deg);
+  }
+  35% {
+    transform: rotate(4deg);
+  }
+  65% {
+    transform: rotate(-2deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}

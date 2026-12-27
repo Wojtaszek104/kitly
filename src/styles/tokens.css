@@ -1,0 +1,18 @@
+/* Kolory, czcionka i krzywe ruchu. Każdy token daje klasy Tailwind, np. bg-violet, text-dim, font-display. */
+@theme {
+  --color-ink: #21123f;
+  --color-ink-soft: #3d3059;
+  --color-dim: #625a7a;
+  --color-violet: #5b34f2;
+  --color-violet-deep: #3f1fc4;
+  --color-lilac: #e6deff;
+  --color-mist: #f7f5fe;
+  --color-line: #dad3ec;
+  --color-edge: #8b80a8;
+  --color-tag: #ffcf33;
+  --color-leaf: #d5f2e0;
+  --color-leaf-deep: #155c38;
+  --font-sans: "Red Hat Display Variable", "Red Hat Display", Tahoma, Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -8,7 +8,14 @@ export const SAMPLE_KIT: KitData = {
   categories: ["Kulinaria", "Lokalne miejsca"],
   avatarUrl: "",
   accounts: [
-    { label: "Instagram", stats: [["Obserwujący", "8,4 tys."], ["Wyświetlenia", "6,2 tys."], ["Reakcje", "4,8%"]] },
+    {
+      label: "Instagram",
+      stats: [
+        ["Obserwujący", "8,4 tys."],
+        ["Wyświetlenia", "6,2 tys."],
+        ["Reakcje", "4,8%"],
+      ],
+    },
   ],
   offers: [
     { id: "1", title: "Rolka na Instagramie", price: "od 350 zł" },

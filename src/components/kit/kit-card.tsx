@@ -1,5 +1,5 @@
-import { initialsOf } from "@/lib/format";
-import { PriceTag } from "@/components/price-tag";
+import { Avatar } from "@/components/ui/avatar";
+import { PriceTag } from "@/components/brand/price-tag";
 
 export type KitData = {
   name: string;
@@ -22,18 +22,9 @@ function Missing({ children }: { children: string }) {
 export function KitIdentity({ kit }: { kit: KitData }) {
   return (
     <div className="flex items-center gap-4">
-      {kit.avatarUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={kit.avatarUrl} alt="" className="size-16 shrink-0 rounded-full object-cover" />
-      ) : (
-        <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-violet font-(family-name:--font-display) text-2xl font-bold text-white">
-          {initialsOf(kit.name) || "?"}
-        </div>
-      )}
+      <Avatar src={kit.avatarUrl || null} name={kit.name} className="size-16 text-2xl" />
       <div className="min-w-0">
-        <p className="font-(family-name:--font-display) text-xl leading-tight font-bold break-words">
-          {kit.name || "Twoje imię"}
-        </p>
+        <p className="font-display text-xl leading-tight font-bold break-words">{kit.name || "Twoje imię"}</p>
         <p className="text-sm break-words text-dim">
           @{kit.handle}
           {kit.place && `, ${kit.place}`}
@@ -70,7 +61,7 @@ export function KitStats({ kit }: { kit: KitData }) {
             {a.stats.map(([k, v]) => (
               <div key={k} className="flex flex-col-reverse justify-end">
                 <dt className="text-xs text-dim">{k}</dt>
-                <dd className="font-(family-name:--font-display) text-lg leading-tight font-bold">{v}</dd>
+                <dd className="font-display text-lg leading-tight font-bold">{v}</dd>
               </div>
             ))}
           </dl>
@@ -125,7 +116,10 @@ export function KitCard({ kit, hints = false }: { kit: KitData; hints?: boolean 
       {kit.accounts.length > 0 ? <KitStats kit={kit} /> : hints && <Missing>Tu pojawią się Twoje statystyki</Missing>}
       {kit.offers.length > 0 ? <KitOffers kit={kit} /> : hints && <Missing>Tu pojawi się oferta z cenami</Missing>}
       {kit.portfolio.length > 0 ? <KitPortfolio kit={kit} /> : hints && <Missing>Tu pojawi się portfolio</Missing>}
-      <div aria-hidden="true" className="flex h-11 items-center justify-center rounded-xl bg-violet text-sm font-semibold text-white">
+      <div
+        aria-hidden="true"
+        className="flex h-11 items-center justify-center rounded-xl bg-violet text-sm font-semibold text-white"
+      >
         Napisz do mnie
       </div>
     </div>

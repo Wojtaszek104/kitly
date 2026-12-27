@@ -7,7 +7,22 @@ export const handleSchema = z
   .toLowerCase()
   .regex(/^[a-z0-9_.]{3,30}$/, "Nick: 3–30 znaków, tylko małe litery, cyfry, kropka i podkreślnik.");
 
-const RESERVED = new Set(["app", "login", "auth", "api", "kalkulator", "admin", "kitly", "premium", "ustawienia", "rejestracja", "regulamin", "prywatnosc", "agencje", "pomoc"]);
+const RESERVED = new Set([
+  "app",
+  "login",
+  "auth",
+  "api",
+  "kalkulator",
+  "admin",
+  "kitly",
+  "premium",
+  "ustawienia",
+  "rejestracja",
+  "regulamin",
+  "prywatnosc",
+  "agencje",
+  "pomoc",
+]);
 
 export function isReserved(handle: string) {
   return RESERVED.has(handle);

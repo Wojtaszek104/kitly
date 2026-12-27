@@ -42,7 +42,13 @@ type Row = {
   city: string | null;
   categories: string[];
   avatar_url: string | null;
-  social_accounts: { platform: string; followers: number | null; avg_views: number | null; engagement_rate: number | null; sort: number }[];
+  social_accounts: {
+    platform: string;
+    followers: number | null;
+    avg_views: number | null;
+    engagement_rate: number | null;
+    sort: number;
+  }[];
   offers: { id: string; title: string; price_pln: number | null; price_type: string; sort: number }[];
   portfolio_items: { id: string; kind: string; url: string; brand_name: string | null; sort: number }[];
 };
@@ -66,7 +72,9 @@ export function toKitData(p: Row): KitData {
       label: PLATFORMS.find((x) => x.id === a.platform)?.label ?? a.platform,
       stats: accountStats({ followers: a.followers, views: a.avg_views, er: a.engagement_rate }),
     })),
-    offers: [...p.offers].sort(bySort).map((o) => ({ id: o.id, title: o.title, price: formatPrice(o.price_type, o.price_pln) })),
+    offers: [...p.offers]
+      .sort(bySort)
+      .map((o) => ({ id: o.id, title: o.title, price: formatPrice(o.price_type, o.price_pln) })),
     portfolio: [...p.portfolio_items].sort(bySort).map((i) => ({
       id: i.id,
       image: i.kind === "image" ? i.url : null,

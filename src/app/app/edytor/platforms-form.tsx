@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { keepForm } from "@/lib/keep-form";
 import { accountsFromForm } from "@/lib/kit-data";
 import { AGE_RANGES, PLATFORMS, type PlatformId } from "@/lib/options";
-import { addBtnCls, cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
+import { Alert } from "@/components/ui/alert";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input, Select } from "@/components/ui/field";
 import { savePlatforms, type FormState } from "./actions";
 import { useDraft, useLeaveGuard } from "./editor-frame";
 
@@ -48,99 +50,106 @@ export function PlatformsForm({ initial, today }: Props) {
         const v = initial[p.id];
         const n = (k: string) => `${p.id}.${k}`;
         return (
-          <fieldset key={p.id} className={`${cardCls} part-in`}>
+          <Card as="fieldset" key={p.id} className="part-in">
             <legend className="sr-only">{p.label}</legend>
             <div className="flex items-center justify-between">
-              <span className="font-(family-name:--font-display) text-xl font-bold">{p.label}</span>
+              <span className="font-display text-xl font-extrabold">{p.label}</span>
               {open.length > 1 && (
-                <button
-                  type="button"
+                <Button
+                  variant="danger"
+                  size="sm"
+                  className="-mr-3"
                   onClick={() => setOpen((o) => o.filter((x) => x !== p.id))}
                   aria-label={`Usuń platformę ${p.label}`}
-                  className="-mr-3 h-11 px-3 text-sm font-semibold text-red-700 hover:underline"
                 >
                   Usuń
-                </button>
+                </Button>
               )}
             </div>
 
-            <label className={labelCls}>
-              Nazwa konta
-              <input
+            <Field label="Nazwa konta">
+              {" "}
+              <Input
                 name={n("username")}
                 autoCapitalize="none"
                 spellCheck={false}
                 defaultValue={v?.username}
                 placeholder="@twoja.nazwa"
-                className={inputCls}
               />
-            </label>
+            </Field>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <label className={labelCls}>
-                Obserwujący
-                <input name={n("followers")} inputMode="numeric" defaultValue={v?.followers} placeholder="8 400" className={inputCls} />
-              </label>
-              <label className={labelCls}>
-                Śr. wyświetlenia
-                <input name={n("avgViews")} inputMode="numeric" defaultValue={v?.avgViews} placeholder="6 200" className={inputCls} />
-              </label>
-              <label className={labelCls}>
-                Reakcje, ER (%)
-                <input name={n("engagementRate")} inputMode="decimal" defaultValue={v?.engagementRate} placeholder="4,8" className={inputCls} />
-              </label>
-              <label className={labelCls}>
-                Kobiety (%)
-                <input name={n("femalePct")} inputMode="numeric" defaultValue={v?.femalePct} placeholder="72" className={inputCls} />
-              </label>
-              <label className={labelCls}>
-                Główny wiek
-                <select name={n("audienceAge")} defaultValue={v?.audienceAge ?? ""} className={inputCls}>
+              <Field label="Obserwujący">
+                {" "}
+                <Input name={n("followers")} inputMode="numeric" defaultValue={v?.followers} placeholder="8 400" />
+              </Field>
+              <Field label="Śr. wyświetlenia">
+                {" "}
+                <Input name={n("avgViews")} inputMode="numeric" defaultValue={v?.avgViews} placeholder="6 200" />
+              </Field>
+              <Field label="Reakcje, ER (%)">
+                {" "}
+                <Input
+                  name={n("engagementRate")}
+                  inputMode="decimal"
+                  defaultValue={v?.engagementRate}
+                  placeholder="4,8"
+                />
+              </Field>
+              <Field label="Kobiety (%)">
+                {" "}
+                <Input name={n("femalePct")} inputMode="numeric" defaultValue={v?.femalePct} placeholder="72" />
+              </Field>
+              <Field label="Główny wiek">
+                {" "}
+                <Select name={n("audienceAge")} defaultValue={v?.audienceAge ?? ""}>
                   <option value="">Nie wiem</option>
                   {AGE_RANGES.map((a) => (
                     <option key={a} value={a}>
                       {a}
                     </option>
                   ))}
-                </select>
-              </label>
-              <label className={labelCls}>
-                Top miasto
-                <input name={n("topCity")} defaultValue={v?.topCity} placeholder="Rzeszów" className={inputCls} />
-              </label>
+                </Select>
+              </Field>
+              <Field label="Top miasto">
+                {" "}
+                <Input name={n("topCity")} defaultValue={v?.topCity} placeholder="Rzeszów" />
+              </Field>
             </div>
 
-            <label className={`${labelCls} sm:max-w-56`}>
-              Statystyki z dnia
-              <input type="date" name={n("statsAsOf")} max={today} defaultValue={v?.statsAsOf || today} className={inputCls} />
-            </label>
-          </fieldset>
+            <Field label="Statystyki z dnia" className="sm:max-w-56">
+              {" "}
+              <Input type="date" name={n("statsAsOf")} max={today} defaultValue={v?.statsAsOf || today} />
+            </Field>
+          </Card>
         );
       })}
 
       {closed.length > 0 && (
         <div className="flex flex-wrap gap-3">
           {closed.map((p) => (
-            <button key={p.id} type="button" onClick={() => setOpen((o) => [...o, p.id])} className={`${addBtnCls} flex-1`}>
+            <Button key={p.id} variant="dashed" className="flex-1" onClick={() => setOpen((o) => [...o, p.id])}>
               Dodaj {p.label}
-            </button>
+            </Button>
           ))}
         </div>
       )}
 
-      {state.error && (
-        <p role="alert" className="part-in rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
-          {state.error}
-        </p>
-      )}
+      <Alert>{state.error}</Alert>
 
       <div className="flex gap-3 pt-2">
-        <Link href="/app/edytor?krok=1" onNavigate={guard} transitionTypes={["nav-back"]} className={secondaryBtnCls}>
+        <ButtonLink
+          href="/app/edytor?krok=1"
+          onNavigate={guard}
+          transitionTypes={["nav-back"]}
+          variant="plain"
+          className="flex-1"
+        >
           Wstecz
-        </Link>
-        <button type="submit" disabled={pending} className={primaryBtnCls}>
+        </ButtonLink>
+        <Button type="submit" disabled={pending} className="flex-[2]">
           {pending ? "Zapisuję…" : "Dalej: oferta"}
-        </button>
+        </Button>
       </div>
     </form>
   );

@@ -1,8 +1,11 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { requireUser } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { isTemplate } from "@/lib/templates";
 
 export type PublishState = { error?: string };
 
@@ -14,11 +17,7 @@ export async function signOut() {
 
 export async function setPublished(_prev: PublishState, formData: FormData): Promise<PublishState> {
   const publish = formData.get("publish") === "1";
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { supabase, user } = await requireUser();
 
   const patch: { is_public: boolean; contact_email?: string } = { is_public: publish };
 
@@ -40,5 +39,40 @@ export async function setPublished(_prev: PublishState, formData: FormData): Pro
     console.error("[setPublished] Supabase error:", error);
     return { error: "Nie udało się zapisać. Spróbuj ponownie." };
   }
-  redirect(publish ? "/app?opublikowano=1" : "/app");
+  redirect(publish ? "/app/profil?opublikowano=1" : "/app/profil");
+}
+
+export async function setTemplate(template: string): Promise<{ error?: string }> {
+  if (!isTemplate(template)) return { error: "Nie ma takiego szablonu." };
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase
+    .from("media_kits")
+    .update({ template })
+    .eq("profile_id", user.id)
+    .eq("is_default", true);
+  if (error) {
+    console.error("[setTemplate] Supabase error:", error);
+    return { error: "Nie udało się zmienić szablonu. Spróbuj ponownie." };
+  }
+  refresh();
+  return {};
+}
+
+// RLS pilnuje, że oba działania dotyczą tylko własnych wiadomości.
+export async function markMessageRead(id: string) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase
+    .from("messages")
+    .update({ read_at: new Date().toISOString() })
+    .eq("id", id)
+    .is("read_at", null);
+  if (error) console.error("[markMessageRead] Supabase error:", error);
+  refresh();
+}
+
+export async function deleteMessage(id: string) {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.from("messages").delete().eq("id", id);
+  if (error) throw new Error("Nie udało się usunąć wiadomości.");
+  refresh();
 }
