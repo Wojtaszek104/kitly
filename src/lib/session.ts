@@ -13,14 +13,42 @@ export const requireUser = cache(async () => {
   return { supabase, user };
 });
 
-/** Użytkownik z założonym profilem albo przekierowanie na wybór linku. */
-export const requireProfile = cache(async () => {
+export type Company = { id: string; kind: "company" | "agency"; name: string; city: string | null };
+export type StaffRole = "support" | "admin";
+
+/**
+ * Kim jest zalogowana osoba. Konto to twórca albo firma, a rola w obsłudze kitly jest dodatkiem.
+ * Ukrywanie zakładek to tylko wygoda: dostępu do danych pilnuje baza (RLS i funkcje).
+ */
+export const getAccount = cache(async () => {
   const { supabase, user } = await requireUser();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("handle, display_name, avatar_url, is_public, contact_email")
-    .eq("id", user.id)
-    .maybeSingle();
-  if (!profile) redirect("/app/start");
+  const [profile, company, staff] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("handle, display_name, avatar_url, is_public, contact_email")
+      .eq("id", user.id)
+      .maybeSingle(),
+    supabase.from("companies").select("id, kind, name, city").maybeSingle<Company>(),
+    supabase.from("staff").select("role").eq("user_id", user.id).maybeSingle<{ role: StaffRole }>(),
+  ]);
+  return { supabase, user, profile: profile.data, company: company.data, staff: staff.data?.role ?? null };
+});
+
+/** Strony tylko dla twórców. Innych odsyła do /app, które wybierze właściwy ekran. */
+export const requireProfile = cache(async () => {
+  const { supabase, user, profile } = await getAccount();
+  if (!profile) redirect("/app");
   return { supabase, user, profile };
+});
+
+export const requireCompany = cache(async () => {
+  const { supabase, user, company } = await getAccount();
+  if (!company) redirect("/app");
+  return { supabase, user, company };
+});
+
+export const requireStaff = cache(async () => {
+  const { supabase, user, staff } = await getAccount();
+  if (!staff) redirect("/app");
+  return { supabase, user, staff };
 });

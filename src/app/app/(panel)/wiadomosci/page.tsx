@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inbox } from "@/components/panel/inbox";
+import { Alert } from "@/components/ui/alert";
 import { PageTitle } from "@/components/ui/heading";
 import { requireProfile } from "@/lib/session";
 
@@ -13,12 +14,16 @@ export default async function MessagesPage() {
     .select("id, sender_name, sender_email, offer_title, body, read_at, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
-  if (error) throw new Error(`Nie udało się wczytać wiadomości: ${error.message}`);
+  if (error) console.error("[wiadomosci] Supabase error:", error);
 
   return (
     <div className="flex flex-col gap-8">
       <PageTitle>Wiadomości</PageTitle>
-      <Inbox messages={data} path={`/@${profile.handle}`} isPublic={profile.is_public} />
+      {data ? (
+        <Inbox messages={data} path={`/@${profile.handle}`} isPublic={profile.is_public} />
+      ) : (
+        <Alert>Skrzynka jest chwilowo niedostępna. Spróbuj ponownie później.</Alert>
+      )}
     </div>
   );
 }

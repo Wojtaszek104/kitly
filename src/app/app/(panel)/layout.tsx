@@ -1,15 +1,42 @@
-import { PanelNav } from "@/components/panel/panel-nav";
+import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
+import { PanelNav, type PanelRole } from "@/components/panel/panel-nav";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { requireProfile } from "@/lib/session";
+import { getAccount } from "@/lib/session";
 import { signOut } from "../actions";
 
 export const instant = false;
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
-  const { supabase, profile } = await requireProfile();
-  const { count } = await supabase.from("messages").select("id", { count: "exact", head: true }).is("read_at", null);
+  const { supabase, user, profile, company, staff } = await getAccount();
+  if (!profile && !company && !staff) redirect("/app/start");
+
+  const roles: PanelRole[] = [];
+  if (profile) roles.push("creator");
+  if (company) roles.push("company");
+  if (staff) roles.push("staff");
+
+  const badges: Record<string, number> = {};
+  if (profile) {
+    const [unread, invited] = await Promise.all([
+      supabase.from("messages").select("id", { count: "exact", head: true }).is("read_at", null),
+      supabase.from("collaborations").select("id", { count: "exact", head: true }).eq("status", "invited"),
+    ]);
+    badges["/app/wiadomosci"] = unread.count ?? 0;
+    badges["/app/wspolprace"] = invited.count ?? 0;
+  }
+
+  const name = profile?.display_name ?? company?.name ?? user.email ?? "Obsługa";
+  const role = profile
+    ? `@${profile.handle}`
+    : company
+      ? company.kind === "agency"
+        ? "Konto agencji"
+        : "Konto firmy"
+      : staff === "admin"
+        ? "Administrator"
+        : "Biuro obsługi";
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -23,14 +50,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </form>
         </div>
 
-        <PanelNav unread={count ?? 0} />
+        <PanelNav roles={roles} badges={badges} />
 
         <div className="hidden flex-col gap-3 border-t border-line pt-5 lg:flex">
           <div className="flex items-center gap-3 px-3">
-            <Avatar src={profile.avatar_url} name={profile.display_name} className="size-10" />
+            <Avatar src={profile?.avatar_url ?? null} name={name} className="size-10" />
             <div className="min-w-0">
-              <p className="truncate font-bold">{profile.display_name}</p>
-              <p className="truncate text-sm text-dim">@{profile.handle}</p>
+              <p className="truncate font-bold">{name}</p>
+              <p className="truncate text-sm text-dim">{role}</p>
             </div>
           </div>
           <form action={signOut}>

@@ -10,9 +10,15 @@ export default function SignupPage({ searchParams }: PageProps<"/rejestracja">) 
   return (
     <AuthShell>
       <Suspense fallback={<AuthForm mode="signup" />}>
-        {searchParams.then(({ nick }) => {
+        {searchParams.then(({ nick, typ }) => {
           const parsed = handleSchema.safeParse(nick);
-          return <AuthForm mode="signup" nick={parsed.success ? parsed.data : undefined} />;
+          return (
+            <AuthForm
+              mode="signup"
+              nick={parsed.success ? parsed.data : undefined}
+              initialAccount={typ === "firma" ? "company" : "creator"}
+            />
+          );
         })}
       </Suspense>
     </AuthShell>

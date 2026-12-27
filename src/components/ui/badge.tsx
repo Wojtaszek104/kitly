@@ -4,6 +4,8 @@ const TONES = {
   lilac: "bg-lilac text-violet-deep",
   leaf: "bg-leaf text-leaf-deep",
   white: "bg-white text-violet-deep",
+  tag: "bg-tag text-ink",
+  muted: "bg-mist text-dim",
 };
 
 export function Badge({

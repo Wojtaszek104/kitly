@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
-import { requireProfile } from "@/lib/session";
+import { getAccount } from "@/lib/session";
 
 export const instant = false;
 
-/** Po zalogowaniu: statystyki, a jeśli profil jest jeszcze szkicem, to najpierw profil. */
+/** Każda rola trafia po zalogowaniu na swój pierwszy ekran. */
 export default async function AppHome() {
-  const { profile } = await requireProfile();
-  redirect(profile.is_public ? "/app/statystyki" : "/app/profil");
+  const { profile, company, staff } = await getAccount();
+  if (company) redirect("/app/wspolprace");
+  if (profile) redirect(profile.is_public ? "/app/statystyki" : "/app/profil");
+  if (staff) redirect("/app/obsluga");
+  redirect("/app/start");
 }
