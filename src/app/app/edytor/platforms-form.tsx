@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { AGE_RANGES, PLATFORMS, type PlatformId } from "@/lib/options";
 import { cardCls, inputCls, labelCls, primaryBtnCls, secondaryBtnCls } from "@/lib/ui";
@@ -89,9 +90,9 @@ export function PlatformsForm({ initial, today }: Props) {
       )}
 
       <div className="flex gap-3">
-        <a href="/app/edytor?krok=1" className={secondaryBtnCls}>
+        <Link href="/app/edytor?krok=1" className={secondaryBtnCls}>
           Wstecz
-        </a>
+        </Link>
         <button type="submit" disabled={pending} className={primaryBtnCls}>
           {pending ? "Zapisuję…" : "Dalej: oferta"}
         </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CATEGORIES, MAX_CATEGORIES, REGIONS } from "@/lib/options";
@@ -154,9 +155,9 @@ export function AboutForm({ userId, initial }: Props) {
       )}
 
       <div className="flex gap-3">
-        <a href="/app" className={secondaryBtnCls}>
+        <Link href="/app" className={secondaryBtnCls}>
           Anuluj
-        </a>
+        </Link>
         <button type="submit" disabled={pending || uploading} className={primaryBtnCls}>
           {pending ? "Zapisuję…" : "Dalej: platformy"}
         </button>

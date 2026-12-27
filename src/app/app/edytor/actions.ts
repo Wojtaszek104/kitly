@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { AGE_RANGES, CATEGORIES, MAX_CATEGORIES, PLATFORMS, REGIONS } from "@/lib/options";
+import { AGE_RANGES, CATEGORIES, MAX_CATEGORIES, MAX_OFFERS, PLATFORMS, PORTFOLIO_LIMIT, REGIONS } from "@/lib/options";
 
 export type FormState = { error?: string };
 
@@ -145,4 +145,90 @@ export async function savePlatforms(_prev: FormState, formData: FormData): Promi
   if (ins.error) return dbError(ins.error);
 
   redirect("/app/edytor?krok=3");
+}
+
+// ---------- Krok 3: Oferta ----------
+
+function parseItems(formData: FormData): unknown {
+  try {
+    return JSON.parse(String(formData.get("items") ?? "[]"));
+  } catch {
+    return null;
+  }
+}
+
+const offersSchema = z
+  .array(
+    z
+      .object({
+        id: z.uuid(),
+        title: z.string().trim().min(3, "Nazwij każdy pakiet (min. 3 znaki).").max(80),
+        description: z.string().trim().max(200, "Opis pakietu może mieć maks. 200 znaków."),
+        priceType: z.enum(["from", "fixed", "barter"]),
+        price: num(1_000_000),
+      })
+      .refine((o) => o.priceType === "barter" || (o.price !== null && o.price > 0), {
+        message: "Podaj cenę pakietu albo wybierz barter.",
+      })
+  )
+  .min(1, "Dodaj przynajmniej jeden pakiet.")
+  .max(MAX_OFFERS, `Możesz dodać maks. ${MAX_OFFERS} pakietów.`);
+
+export async function saveOffers(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = offersSchema.safeParse(parseItems(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Sprawdź dane." };
+
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("save_offers", {
+    p_items: parsed.data.map((o) => ({
+      id: o.id,
+      title: o.title,
+      description: o.description || null,
+      price_type: o.priceType,
+      price_pln: o.priceType === "barter" || o.price === null ? null : Math.round(o.price),
+    })),
+  });
+  if (error) return dbError(error);
+
+  redirect("/app/edytor?krok=4");
+}
+
+// ---------- Krok 4: Portfolio ----------
+
+const portfolioSchema = z
+  .array(
+    z.object({
+      id: z.uuid(),
+      kind: z.enum(["image", "link"]),
+      url: z.url({ protocol: /^https?$/, error: "Wklej pełny link, zaczynający się od https://" }).max(500),
+      brandName: z.string().trim().max(60),
+    })
+  )
+  .max(PORTFOLIO_LIMIT.premium);
+
+export async function savePortfolio(_prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = portfolioSchema.safeParse(parseItems(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Sprawdź dane." };
+
+  const { supabase, user } = await requireUser();
+  const ownFolder = `/storage/v1/object/public/media/${user.id}/`;
+  if (parsed.data.some((i) => i.kind === "image" && !i.url.includes(ownFolder))) {
+    return { error: "Nieprawidłowe zdjęcie w portfolio." };
+  }
+
+  const { error } = await supabase.rpc("save_portfolio", {
+    p_items: parsed.data.map((i) => ({
+      id: i.id,
+      kind: i.kind,
+      url: i.url,
+      brand_name: i.brandName || null,
+      caption: null,
+    })),
+  });
+  if (error?.message.includes("portfolio_limit")) {
+    return { error: `W darmowym planie zmieścisz maks. ${PORTFOLIO_LIMIT.free} elementów.` };
+  }
+  if (error) return dbError(error);
+
+  redirect("/app");
 }

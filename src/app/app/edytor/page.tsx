@@ -1,9 +1,13 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import type { PlatformId } from "@/lib/options";
+import type { PriceType } from "@/lib/format";
+import { PORTFOLIO_LIMIT, type PlatformId } from "@/lib/options";
 import { displayFont } from "@/lib/ui";
 import { AboutForm } from "./about-form";
+import { OffersForm } from "./offers-form";
 import { PlatformsForm, type PlatformInitial } from "./platforms-form";
+import { PortfolioForm } from "./portfolio-form";
 
 export const instant = false;
 
@@ -23,7 +27,7 @@ export default async function EditorPage({ searchParams }: PageProps<"/app/edyto
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("display_name, bio, city, region, categories, avatar_url")
+    .select("display_name, bio, city, region, categories, avatar_url, plan")
     .eq("id", user.id)
     .maybeSingle();
   if (!profile) redirect("/app/start");
@@ -32,9 +36,9 @@ export default async function EditorPage({ searchParams }: PageProps<"/app/edyto
     <main className="min-h-dvh bg-[#F4F4F6] px-5 py-6 text-[#15151A]">
       <div className="mx-auto flex max-w-md flex-col gap-5">
         <div className="flex items-center justify-between">
-          <a href="/app" className="text-sm font-semibold text-[#4F46E5]">
+          <Link href="/app" className="text-sm font-semibold text-[#4F46E5]">
             ← Panel
-          </a>
+          </Link>
           <span className="text-sm font-semibold text-[#5E5E6B]">
             Krok {step} z {STEPS.length}
           </span>
@@ -66,13 +70,13 @@ export default async function EditorPage({ searchParams }: PageProps<"/app/edyto
 
         {step === 2 && <PlatformsStep userId={user.id} />}
 
-        {step >= 3 && (
-          <div className="rounded-2xl bg-white p-5 text-sm text-[#33333D]">
-            Ten krok dodamy w następnej paczce.{" "}
-            <a href="/app/edytor?krok=2" className="font-semibold text-[#4F46E5]">
-              Wróć do platform
-            </a>
-          </div>
+        {step === 3 && <OffersStep userId={user.id} />}
+
+        {step === 4 && (
+          <PortfolioStep
+            userId={user.id}
+            limit={profile.plan === "premium" ? PORTFOLIO_LIMIT.premium : PORTFOLIO_LIMIT.free}
+          />
         )}
       </div>
     </main>
@@ -102,4 +106,47 @@ async function PlatformsStep({ userId }: { userId: string }) {
 
   const today = new Date().toISOString().slice(0, 10);
   return <PlatformsForm initial={initial} today={today} />;
+}
+
+async function OffersStep({ userId }: { userId: string }) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("offers")
+    .select("id, title, description, price_pln, price_type")
+    .eq("profile_id", userId)
+    .order("sort");
+
+  return (
+    <OffersForm
+      initial={(data ?? []).map((o) => ({
+        id: o.id as string,
+        title: o.title as string,
+        description: (o.description as string | null) ?? "",
+        priceType: o.price_type as PriceType,
+        price: plNumber(o.price_pln),
+      }))}
+    />
+  );
+}
+
+async function PortfolioStep({ userId, limit }: { userId: string; limit: number }) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("portfolio_items")
+    .select("id, kind, url, brand_name")
+    .eq("profile_id", userId)
+    .order("sort");
+
+  return (
+    <PortfolioForm
+      userId={userId}
+      limit={limit}
+      initial={(data ?? []).map((i) => ({
+        id: i.id as string,
+        kind: i.kind as "image" | "link",
+        url: i.url as string,
+        brandName: (i.brand_name as string | null) ?? "",
+      }))}
+    />
+  );
 }
