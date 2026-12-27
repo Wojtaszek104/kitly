@@ -2,31 +2,10 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
-import { ITEM_KINDS } from "@/lib/collaborations";
-import { handleSchema } from "@/lib/handle";
 import { requireUser } from "@/lib/session";
+import { collaborationItemSchema, collaborationSchema, parseItemCounts } from "@/lib/validation";
 
 export type FormState = { error?: string; saved?: boolean };
-
-/** Puste pole = null, „12 400” = 12400, cokolwiek innego = błąd. */
-const amount = (label: string, max: number) =>
-  z
-    .string()
-    .transform((s) => s.replace(/\s/g, ""))
-    .refine((s) => /^\d*$/.test(s) && Number(s) <= max, `${label}: wpisz liczbę do ${max.toLocaleString("pl-PL")}.`)
-    .transform((s) => (s === "" ? null : Number(s)));
-
-const newSchema = z.object({
-  handle: z
-    .string()
-    .transform((s) => s.trim().replace(/^.*@/, ""))
-    .pipe(handleSchema),
-  title: z.string().trim().min(3, "Nazwij współpracę, przynajmniej 3 znaki.").max(100),
-  client: z.string().trim().max(80),
-  price: amount("Cena", 1_000_000),
-  due: z.union([z.iso.date(), z.literal("")]),
-});
 
 function dbMessage(where: string, error: { message: string }) {
   if (error.message.includes("creator_not_found")) return "Nie ma opublikowanego profilu o takim nicku.";
@@ -38,7 +17,7 @@ function dbMessage(where: string, error: { message: string }) {
 
 export async function createCollaboration(_prev: FormState, fd: FormData): Promise<FormState> {
   const text = (k: string) => String(fd.get(k) ?? "");
-  const parsed = newSchema.safeParse({
+  const parsed = collaborationSchema.safeParse({
     handle: text("handle"),
     title: text("title"),
     client: text("client"),
@@ -47,12 +26,8 @@ export async function createCollaboration(_prev: FormState, fd: FormData): Promi
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Sprawdź dane." };
 
-  const kinds = ITEM_KINDS.flatMap(({ id }) => {
-    const n = Math.min(Math.max(Math.trunc(Number(text(`count.${id}`))) || 0, 0), 31);
-    return Array<string>(n).fill(id);
-  });
-  if (kinds.length === 0) return { error: "Dodaj przynajmniej jedną publikację." };
-  if (kinds.length > 30) return { error: "Jedna współpraca może mieć do 30 publikacji." };
+  const { kinds, error: kindsError } = parseItemCounts(fd);
+  if (kindsError) return { error: kindsError };
 
   const { supabase } = await requireUser();
   const d = parsed.data;
@@ -83,17 +58,8 @@ export async function cancelCollaboration(id: string): Promise<FormState> {
   redirect("/app/wspolprace");
 }
 
-const itemSchema = z.object({
-  id: z.uuid(),
-  url: z.union([
-    z.url({ protocol: /^https?$/, error: "Wklej pełny link, zaczynający się od https://" }).max(500),
-    z.literal(""),
-  ]),
-  views: amount("Wyświetlenia", 2_000_000_000),
-});
-
 export async function saveItem(_prev: FormState, fd: FormData): Promise<FormState> {
-  const parsed = itemSchema.safeParse({
+  const parsed = collaborationItemSchema.safeParse({
     id: fd.get("id"),
     url: String(fd.get("url") ?? "").trim(),
     views: String(fd.get("views") ?? ""),

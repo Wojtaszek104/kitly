@@ -1,22 +1,14 @@
 "use server";
 
-import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { contactSchema } from "@/lib/validation";
 
 export type ContactState = { error?: string; sent?: boolean };
-
-const schema = z.object({
-  handle: z.string().max(30),
-  name: z.string().trim().min(2, "Podaj imię lub nazwę firmy.").max(80),
-  email: z.email("Podaj poprawny adres e-mail.").max(200),
-  offer: z.union([z.uuid(), z.literal("")]),
-  body: z.string().trim().min(10, "Napisz trochę więcej, przynajmniej 10 znaków.").max(2000),
-});
 
 export async function sendMessage(_prev: ContactState, fd: FormData): Promise<ContactState> {
   if (fd.get("website")) return { sent: true };
 
-  const parsed = schema.safeParse({
+  const parsed = contactSchema.safeParse({
     handle: fd.get("handle") ?? "",
     name: fd.get("name") ?? "",
     email: String(fd.get("email") ?? "").trim(),
