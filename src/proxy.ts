@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Next.js 16: plik nazywa się proxy.ts (wcześniej middleware.ts).
-// Odświeża sesję Supabase przy każdym żądaniu i chroni ścieżki /app.
+// Odświeża sesję Supabase przy każdym żądaniu i chroni ścieżki /app i /admin.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && request.nextUrl.pathname.startsWith("/app")) {
+  if (!user && /^\/(app|admin)(\/|$)/.test(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

@@ -52,3 +52,10 @@ export const requireStaff = cache(async () => {
   if (!staff) redirect("/app");
   return { supabase, user, staff };
 });
+
+/** Statystyki serwisu i zespół widzi tylko administrator. Biuro obsługi wraca do listy klientów. */
+export const requireAdmin = cache(async () => {
+  const account = await requireStaff();
+  if (account.staff !== "admin") redirect("/admin/klienci");
+  return account;
+});

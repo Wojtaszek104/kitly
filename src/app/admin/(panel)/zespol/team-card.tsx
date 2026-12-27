@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/field";
-import { CardTitle } from "@/components/ui/heading";
 import { keepForm } from "@/lib/keep-form";
 import type { StaffRole } from "@/lib/session";
 import { setStaffRole, type TeamState } from "./actions";
@@ -19,10 +18,6 @@ export function TeamCard({ me, team }: { me: string; team: { user_id: string; em
 
   return (
     <Card>
-      <CardTitle>Zespół kitly</CardTitle>
-      <p className="max-w-xl text-ink-soft">
-        Biuro obsługi wyszukuje konta i współprace. Administrator może też nadawać i odbierać role.
-      </p>
       <ul>
         {team.map((t) => (
           <li key={t.user_id} className="flex min-h-14 flex-wrap items-center gap-3 border-b border-line py-2">

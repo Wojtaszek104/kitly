@@ -18,3 +18,10 @@ export function describeChange(now: number, before: number, days: number) {
   const diff = Math.abs(now - before);
   return `O ${diff} ${now > before ? "więcej" : "mniej"} niż w poprzednich ${days} dniach`;
 }
+
+/** Data sprzed n dni jako „2026-12-27”. */
+export function daysAgo(n: number) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
