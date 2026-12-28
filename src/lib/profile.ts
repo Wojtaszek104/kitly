@@ -1,9 +1,10 @@
 import "server-only";
+import { parseLayout, type Layout } from "./builder/schema";
 import { accountStats } from "./kit-data";
 import { formatPrice, platformUrl } from "./format";
 import { PLATFORMS } from "./options";
 import { createClient } from "./supabase/server";
-import { isTemplate, type TemplateId } from "./templates";
+import { CUSTOM, isPremium, isTemplate, type TemplateId } from "./templates";
 
 /** Wszystko, czego potrzebują szablony profilu. Szablony nie znają bazy danych. */
 export type ProfileView = {
@@ -27,7 +28,15 @@ export type ProfileView = {
   portfolio: { id: string; kind: "image" | "link"; url: string; title: string }[];
 };
 
-export type LoadedProfile = { view: ProfileView; isPublic: boolean; kitId: string | null; template: TemplateId };
+export type LoadedProfile = {
+  view: ProfileView;
+  isPublic: boolean;
+  premium: boolean;
+  kitId: string | null;
+  template: TemplateId | typeof CUSTOM;
+  /** Tylko gdy profil używa własnego układu i ma aktywne Premium. */
+  layout: Layout | null;
+};
 
 const bySort = (a: { sort: number }, b: { sort: number }) => a.sort - b.sort;
 
@@ -41,6 +50,8 @@ type ProfileRow = {
   categories: string[];
   contact_email: string | null;
   is_public: boolean;
+  plan: string;
+  premium_until: string | null;
   social_accounts: {
     id: string;
     platform: string;
@@ -63,7 +74,7 @@ type ProfileRow = {
     sort: number;
   }[];
   portfolio_items: { id: string; kind: "image" | "link"; url: string; brand_name: string | null; sort: number }[];
-  media_kits: { id: string; is_default: boolean; template: string }[];
+  media_kits: { id: string; is_default: boolean; template: string; layout?: unknown }[];
 };
 
 /** RLS: opublikowany profil widzą wszyscy, szkic tylko właściciel. */
@@ -72,7 +83,7 @@ export async function loadProfile(handle: string): Promise<LoadedProfile | null>
   const { data: p } = await supabase
     .from("profiles")
     .select(
-      `handle, display_name, bio, avatar_url, city, region, categories, contact_email, is_public,
+      `handle, display_name, bio, avatar_url, city, region, categories, contact_email, is_public, plan, premium_until,
        social_accounts (id, platform, username, followers, avg_views, engagement_rate,
          audience_female_pct, audience_age, audience_top_city, stats_as_of, sort),
        offers (id, title, description, price_pln, price_type, sort),
@@ -81,15 +92,33 @@ export async function loadProfile(handle: string): Promise<LoadedProfile | null>
     )
     .eq("handle", handle)
     .maybeSingle<ProfileRow>();
-  return p && toLoadedProfile(p);
+  if (!p) return null;
+
+  // Układ bywa duży, więc czytamy go tylko dla profili, które go używają.
+  const kit = p.media_kits.find((k) => k.is_default);
+  if (kit?.template === CUSTOM && isPremium(p.plan, p.premium_until)) kit.layout = await loadLayout(kit.id);
+  return toLoadedProfile(p);
+}
+
+/** Zapisany układ z konfiguratora, także gdy profil używa teraz gotowego szablonu. */
+export async function loadLayout(kitId: string): Promise<Layout | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("media_kits").select("layout").eq("id", kitId).maybeSingle();
+  if (error) console.error("[loadLayout] Supabase error:", error);
+  return parseLayout(data?.layout);
 }
 
 export function toLoadedProfile(p: ProfileRow): LoadedProfile {
   const kit = p.media_kits.find((k) => k.is_default);
+  const premium = isPremium(p.plan, p.premium_until);
+  const layout = kit?.template === CUSTOM && premium ? parseLayout(kit.layout) : null;
   return {
     isPublic: p.is_public,
+    premium,
+    layout,
     kitId: kit?.id ?? null,
-    template: isTemplate(kit?.template) ? kit.template : "karta",
+    // Po wygaśnięciu Premium profil wraca do Karty, a układ czeka w bazie.
+    template: layout ? CUSTOM : isTemplate(kit?.template) ? kit.template : "karta",
     view: {
       handle: p.handle,
       name: p.display_name,

@@ -19,9 +19,10 @@
   --color-line: #dad3ec;
   --color-edge: #8b80a8;
 
-  /* Wypełnienia, na których leży biały napis */
+  /* Wypełnienia. on-violet to napis na fiolecie: konfigurator podmienia go razem z akcentem */
   --color-violet: #5b34f2;
   --color-violet-deep: #3f1fc4;
+  --color-on-violet: #ffffff;
   --color-amber: #d97706;
 
   /* Ciemne sekcje w obu motywach */

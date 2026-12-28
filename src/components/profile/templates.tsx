@@ -1,8 +1,10 @@
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Logo } from "@/components/brand/logo";
+import { CustomPage } from "@/components/builder/custom-page";
 import { Avatar } from "@/components/ui/avatar";
 import type { ProfileView } from "@/lib/profile";
-import type { TemplateId } from "@/lib/templates";
+import type { Layout } from "@/lib/builder/schema";
+import { CUSTOM, type TemplateId } from "@/lib/templates";
 import { Accounts, Categories, Offers, Portfolio, SectionTitle, Stats } from "./sections";
 
 type Props = { p: ProfileView; contact: React.ReactNode };
@@ -147,7 +149,7 @@ function BoldTemplate({ p, contact }: Props) {
           <Offers items={p.offers} />
         </Section>
         <Section title="Portfolio" show={p.portfolio.length > 0}>
-          <Portfolio items={p.portfolio} wide />
+          <Portfolio items={p.portfolio} columns="4" />
         </Section>
         {contact}
         <Footer />
@@ -163,8 +165,13 @@ const REGISTRY: Record<TemplateId, (props: Props) => React.ReactNode> = {
 };
 
 /** Nowy szablon = wpis w lib/templates.ts, komponent tutaj i wartość w CHECK w bazie. */
-export function ProfileTemplate({ template, ...props }: Props & { template: TemplateId }) {
-  const Template = REGISTRY[template];
+export function ProfileTemplate({
+  template,
+  layout,
+  ...props
+}: Props & { template: TemplateId | typeof CUSTOM; layout?: Layout | null }) {
+  if (template === CUSTOM && layout) return <CustomPage layout={layout} {...props} />;
+  const Template = REGISTRY[template === CUSTOM ? "karta" : template];
   return (
     <div className="@container bg-surface text-ink">
       <Template {...props} />

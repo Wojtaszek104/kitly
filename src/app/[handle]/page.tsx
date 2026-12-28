@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[handle]">): Prom
 export default async function PublicProfile({ params }: PageProps<"/[handle]">) {
   const profile = await load((await params).handle);
   if (!profile) notFound();
-  const { view, isPublic, kitId, template } = profile;
+  const { view, isPublic, kitId, template, layout } = profile;
 
   return (
     <main className="min-h-dvh bg-surface">
@@ -49,6 +49,7 @@ export default async function PublicProfile({ params }: PageProps<"/[handle]">) 
       {isPublic && kitId && <ViewCounter kitId={kitId} />}
       <ProfileTemplate
         template={template}
+        layout={layout}
         p={view}
         contact={
           <ContactForm

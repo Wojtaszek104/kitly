@@ -6,8 +6,8 @@ const button = cva(
   {
     variants: {
       variant: {
-        primary: "bg-violet text-white hover:bg-violet-deep",
-        dark: "bg-ink text-surface hover:bg-violet-deep hover:text-white",
+        primary: "bg-violet text-on-violet hover:bg-violet-deep",
+        dark: "bg-ink text-surface hover:bg-violet-deep hover:text-on-violet",
         plain: "border border-line bg-surface text-ink hover:border-edge",
         dashed:
           "border border-dashed border-edge text-ink-soft hover:border-violet hover:bg-lilac hover:text-link-deep",

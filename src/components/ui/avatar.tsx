@@ -11,7 +11,7 @@ export function Avatar({ src, name, className }: { src: string | null; name: str
     <span
       aria-hidden="true"
       className={cx(
-        "flex shrink-0 items-center justify-center rounded-full bg-violet font-display font-extrabold text-white",
+        "flex shrink-0 items-center justify-center rounded-full bg-violet font-display font-extrabold text-on-violet",
         className,
       )}
     >

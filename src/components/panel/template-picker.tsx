@@ -6,12 +6,20 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cx } from "@/lib/cx";
-import type { TemplateId } from "@/lib/templates";
+import type { CUSTOM, TemplateId } from "@/lib/templates";
 
 type Item = { id: TemplateId; name: string; hint: string; thumb: React.ReactNode };
 
-export function TemplatePicker({ current, path, items }: { current: TemplateId; path: string; items: Item[] }) {
-  const [selected, select] = useOptimistic(current);
+export function TemplatePicker({
+  current,
+  path,
+  items,
+}: {
+  current: TemplateId | typeof CUSTOM;
+  path: string;
+  items: Item[];
+}) {
+  const [selected, select] = useOptimistic<TemplateId | typeof CUSTOM>(current);
   const [error, setError] = useState("");
   const [, startTransition] = useTransition();
 
@@ -51,6 +59,9 @@ export function TemplatePicker({ current, path, items }: { current: TemplateId; 
                 ) : (
                   <Button onClick={() => choose(t.id)}>Użyj szablonu</Button>
                 )}
+                <ButtonLink href={`/app/konfigurator?start=${t.id}`} variant="quiet" size="sm">
+                  Dostosuj w konfiguratorze
+                </ButtonLink>
               </div>
             </li>
           );

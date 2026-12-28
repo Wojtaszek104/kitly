@@ -6,4 +6,11 @@ export const TEMPLATES = [
 
 export type TemplateId = (typeof TEMPLATES)[number]["id"];
 
+/** Układ z konfiguratora (Premium). Nie ma go na liście, bo wygląd siedzi w bazie, a nie w kodzie. */
+export const CUSTOM = "wlasny";
+
 export const isTemplate = (v: unknown): v is TemplateId => TEMPLATES.some((t) => t.id === v);
+
+/** Premium ma termin albo jest bezterminowe. */
+export const isPremium = (plan: string, until: string | null, now = new Date()) =>
+  plan === "premium" && (until === null || new Date(until) > now);

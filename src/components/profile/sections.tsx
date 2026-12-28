@@ -77,9 +77,17 @@ export function Offers({ items }: { items: ProfileView["offers"] }) {
   );
 }
 
-export function Portfolio({ items, wide = false }: { items: ProfileView["portfolio"]; wide?: boolean }) {
+const COLUMNS = { "2": "", "3": "@xl:grid-cols-3", "4": "@xl:grid-cols-3 @3xl:grid-cols-4" };
+
+export function Portfolio({
+  items,
+  columns = "3",
+}: {
+  items: ProfileView["portfolio"];
+  columns?: keyof typeof COLUMNS;
+}) {
   return (
-    <ul className={cx("grid grid-cols-2 gap-x-4 gap-y-6 @xl:grid-cols-3", wide && "@3xl:grid-cols-4")}>
+    <ul className={cx("grid grid-cols-2 gap-x-4 gap-y-6", COLUMNS[columns])}>
       {items.map((i) => (
         <li key={i.id} className="scroll-in">
           {i.kind === "image" ? (
@@ -93,7 +101,7 @@ export function Portfolio({ items, wide = false }: { items: ProfileView["portfol
               href={i.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex aspect-[4/5] flex-col justify-between gap-3 rounded-2xl bg-violet p-4 text-white transition-colors duration-200 hover:bg-violet-deep"
+              className="flex aspect-[4/5] flex-col justify-between gap-3 rounded-2xl bg-violet p-4 text-on-violet transition-colors duration-200 hover:bg-violet-deep"
             >
               <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
                 <circle cx="18" cy="18" r="18" fill="var(--color-tag)" />
