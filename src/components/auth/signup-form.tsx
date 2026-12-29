@@ -1,0 +1,92 @@
+"use client";
+
+import { useState } from "react";
+import { AccountTypePicker, type AccountType } from "@/components/auth/account-type-picker";
+import { CheckInbox } from "@/components/auth/check-inbox";
+import { GoogleButton } from "@/components/auth/google-button";
+import { PasswordField } from "@/components/auth/password-field";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/field";
+import { authError, PASSWORD_MIN, passwordSchema } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/client";
+
+type Props = { nick?: string; initialAccount?: AccountType; google: boolean; children: React.ReactNode };
+
+export function SignupForm({ nick, initialAccount = "creator", google, children }: Props) {
+  const [account, setAccount] = useState<AccountType>(initialAccount);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const parsed = passwordSchema.safeParse(password);
+    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    setStatus("sending");
+    setError("");
+    const { data, error } = await createClient().auth.signUp({
+      email: email.trim(),
+      password: parsed.data,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        // Tylko podpowiedź dla następnego kroku. Rola powstaje dopiero w bazie.
+        data: { account, ...(nick && { nick }) },
+      },
+    });
+    // Zajęty adres: Supabase nie zgłasza błędu i nie wysyła maila, tylko oddaje konto bez tożsamości.
+    const taken = !error && data.user?.identities?.length === 0;
+    if (error || taken) {
+      if (error) console.error("[auth]", error);
+      setError(
+        authError(taken ? "user_already_exists" : error?.code, "Nie udało się założyć konta. Spróbuj ponownie."),
+      );
+      setStatus("idle");
+      return;
+    }
+    setStatus("sent");
+  }
+
+  if (status === "sent") {
+    return (
+      <CheckInbox onBack={() => setStatus("idle")}>
+        Wysłaliśmy link na <strong className="break-words text-ink">{email}</strong>. Kliknij go, żeby potwierdzić adres
+        i wejść na konto.
+      </CheckInbox>
+    );
+  }
+
+  return (
+    <div className="rise flex flex-col gap-7">
+      {children}
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <AccountTypePicker value={account} onChange={setAccount} />
+        <Field label="Adres e-mail">
+          <Input
+            type="email"
+            name="email"
+            required
+            autoComplete="username"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="ola@example.com"
+          />
+        </Field>
+        <PasswordField
+          label="Hasło"
+          hint={`Min. ${PASSWORD_MIN} znaków.`}
+          name="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Alert>{error}</Alert>
+        <Button type="submit" disabled={status === "sending"}>
+          {status === "sending" ? "Zakładam konto…" : "Załóż konto"}
+        </Button>
+      </form>
+      {google && <GoogleButton nick={account === "creator" ? nick : undefined} account={account} />}
+    </div>
+  );
+}

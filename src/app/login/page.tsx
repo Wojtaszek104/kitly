@@ -15,12 +15,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <AuthShell>
       <div className="rise flex flex-col gap-7">
         <AuthHeading title="Zaloguj się" />
-        {google && <GoogleButton />}
         <Suspense fallback={<LoginForm />}>
           {searchParams.then(({ error }) => (
             <LoginForm initialError={returnError(error)} />
           ))}
         </Suspense>
+        {google && <GoogleButton />}
         <AuthSwitch question="Nie masz konta?" href="/rejestracja" label="Załóż konto" />
       </div>
     </AuthShell>

@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
   validation_failed: "Sprawdź, czy adres e-mail jest poprawny.",
   email_address_not_authorized:
     "Poczta briefkit nie jest jeszcze skonfigurowana, więc nie możemy wysłać wiadomości na ten adres.",
+  user_already_exists: "Na ten adres jest już konto. Zaloguj się albo ustaw nowe hasło.",
   weak_password: "To hasło jest zbyt łatwe do odgadnięcia. Wymyśl inne.",
   same_password: "To Twoje obecne hasło. Wpisz inne.",
   user_banned: "To konto jest zablokowane. Napisz do nas, jeśli to pomyłka.",
@@ -36,6 +37,15 @@ export function authError(code: string | undefined, fallback = "Coś poszło nie
     return "Dla bezpieczeństwa wyloguj się i ustaw hasło przez „Nie pamiętam hasła” na stronie logowania.";
   }
   return (code && MESSAGES[code]) || fallback;
+}
+
+/**
+ * Rejestracja powtórzona przed potwierdzeniem adresu: Supabase zostawia hasło z pierwszej próby, a tamtą mógł zrobić
+ * ktoś obcy. Poznajemy to po mailu wysłanym później niż powstało konto. Wtedy trzeba ustawić hasło jeszcze raz.
+ */
+export function repeatedSignup(user: { created_at?: string; confirmation_sent_at?: string }) {
+  if (!user.created_at || !user.confirmation_sent_at) return false;
+  return Date.parse(user.confirmation_sent_at) - Date.parse(user.created_at) > 10_000;
 }
 
 /** Komunikat na stronie logowania po nieudanym powrocie z maila lub z Google. */

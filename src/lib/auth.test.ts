@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authError, failedReturn, passwordSchema, returnError } from "./auth";
+import { authError, failedReturn, passwordSchema, repeatedSignup, returnError } from "./auth";
 
 const ok = (v: string) => passwordSchema.safeParse(v).success;
 
@@ -40,5 +40,16 @@ describe("nieudany powrót", () => {
   });
   it("nigdy nie wyprowadza poza stronę logowania", () => {
     expect(go("error=x&next=https://zla.pl")).toBe("/login?error=google");
+  });
+});
+
+describe("powtórzona rejestracja", () => {
+  const created_at = "2026-12-29T20:00:00.000Z";
+  it("wykrywa mail wysłany później niż powstało konto", () => {
+    expect(repeatedSignup({ created_at, confirmation_sent_at: "2026-12-29T20:00:00.400Z" })).toBe(false);
+    expect(repeatedSignup({ created_at, confirmation_sent_at: "2026-12-29T20:02:00.000Z" })).toBe(true);
+  });
+  it("nie dotyczy kont z Google, które nie dostały maila", () => {
+    expect(repeatedSignup({ created_at })).toBe(false);
   });
 });

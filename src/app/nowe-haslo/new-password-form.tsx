@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { authError, PASSWORD_MIN, passwordSchema } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 
-export function NewPasswordForm({ email }: { email: string }) {
+export function NewPasswordForm({ email, confirm }: { email: string; confirm: boolean }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,7 +21,8 @@ export function NewPasswordForm({ email }: { email: string }) {
     setBusy(true);
     setError("");
     const { error } = await createClient().auth.updateUser({ password: parsed.data });
-    if (error) {
+    // Przy potwierdzaniu to samo hasło jest w porządku: zna je ta osoba, która właśnie je wpisała.
+    if (error && !(confirm && error.code === "same_password")) {
       console.error("[auth]", error);
       setError(authError(error.code, "Nie udało się zapisać hasła. Spróbuj ponownie."));
       setBusy(false);
@@ -35,7 +36,7 @@ export function NewPasswordForm({ email }: { email: string }) {
       {/* Dla menedżera haseł: bez tego zapisałby hasło bez adresu. */}
       <input type="email" name="email" autoComplete="username" value={email} readOnly hidden />
       <PasswordField
-        label="Nowe hasło"
+        label={confirm ? "Hasło" : "Nowe hasło"}
         hint={`Min. ${PASSWORD_MIN} znaków. Najlepiej kilka przypadkowych słów.`}
         name="password"
         autoComplete="new-password"
