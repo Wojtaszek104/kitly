@@ -1,9 +1,8 @@
-import { ThemeToggle } from "@/components/theme/theme-toggle";
-import Link from "next/link";
 import { ClaimForm } from "@/components/landing/claim-form";
 import { HeroCalculator } from "@/components/landing/hero-calculator";
 import { Story } from "@/components/landing/story";
-import { Logo } from "@/components/brand/logo";
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
 import { PriceTag } from "@/components/brand/price-tag";
 
 const CHAT = [
@@ -20,13 +19,20 @@ const NOW = [
     "Szkic, zanim pokażesz go światu",
     "Dopóki nie klikniesz „Opublikuj”, profil widzisz tylko Ty. W każdej chwili możesz go ukryć.",
   ],
-  ["Licznik wejść", "Widzisz, ile osób otworzyło profil w ostatnich 7 dniach. Twoich własnych wejść nie liczymy."],
+  [
+    "Współprace z firmami",
+    "Firma lub agencja wysyła zaproszenie, Ty je przyjmujesz i dodajesz link oraz wyświetlenia.",
+  ],
+  [
+    "Licznik wejść",
+    "Widzisz, ile osób otworzyło profil w ostatnich 7 lub 30 dniach. Twoich własnych wejść nie liczymy.",
+  ],
 ];
 
 const NEXT = [
   ["Osobny link dla każdej marki", "Dowiesz się, czy firma otworzyła Twoją ofertę i kiedy warto się przypomnieć."],
-  ["Lista współprac", "Kto dostał ofertę, z kim rozmawiasz, kto już zapłacił."],
-  ["Konta dla agencji", "Jeden panel dla wielu twórców i wspólne zestawienia dla marek."],
+  ["Powiadomienia mailem", "O nowej wiadomości od marki i zaproszeniu do współpracy."],
+  ["Wyszukiwarka twórców dla firm", "Marki znajdą Cię po mieście i temacie."],
 ];
 
 const FAQ = [
@@ -40,7 +46,7 @@ const FAQ = [
   ],
   [
     "Skąd bierze się szacunek stawki?",
-    "Z formatu i średniej liczby wyświetleń. To punkt wyjścia do rozmowy, a nie cennik. Ostateczną kwotę zawsze wpisujesz samodzielnie.",
+    "Z publicznych danych o cenach w Polsce i kosztu Twojej pracy. Źródła i sposób liczenia opisujemy pod pełnym kalkulatorem. To punkt wyjścia do rozmowy, a ostateczną kwotę zawsze wpisujesz samodzielnie.",
   ],
   [
     "Czy marka zobaczy mój adres e‑mail?",
@@ -54,44 +60,7 @@ const h2 = "font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.03e
 export default function Home() {
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-line bg-mist">
-        <div className="mx-auto flex h-18 w-full max-w-6xl items-center justify-between gap-4 px-5">
-          <Logo />
-          <nav aria-label="Główna" className="flex items-center gap-1 sm:gap-2">
-            <a
-              href="#jak-to-dziala"
-              className="hidden h-11 items-center px-3 text-sm font-semibold hover:text-link md:flex"
-            >
-              Jak to działa
-            </a>
-            <a
-              href="#co-dostajesz"
-              className="hidden h-11 items-center px-3 text-sm font-semibold hover:text-link md:flex"
-            >
-              Co dostajesz
-            </a>
-            <a
-              href="#pytania"
-              className="hidden h-11 items-center px-3 text-sm font-semibold hover:text-link md:mr-4 md:flex"
-            >
-              Pytania
-            </a>
-            <ThemeToggle />
-            <Link
-              href="/login"
-              className="flex h-11 items-center rounded-xl px-3 text-sm font-semibold hover:bg-lilac sm:px-4"
-            >
-              Zaloguj się
-            </Link>
-            <Link
-              href="/rejestracja"
-              className="flex h-11 items-center rounded-xl bg-violet px-4 text-sm font-semibold text-white transition-colors hover:bg-violet-deep"
-            >
-              Załóż konto
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main>
         <HeroCalculator />
@@ -186,25 +155,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="bg-night text-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10">
-          <Logo light />
-          <nav aria-label="Stopka" className="flex flex-wrap gap-6 text-sm">
-            <a href="#jak-to-dziala" className="py-2 hover:underline">
-              Jak to działa
-            </a>
-            <a href="#pytania" className="py-2 hover:underline">
-              Pytania
-            </a>
-            <Link href="/rejestracja?typ=firma" className="py-2 hover:underline">
-              Konto dla firmy lub agencji
-            </Link>
-            <Link href="/login" className="py-2 hover:underline">
-              Zaloguj się
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
