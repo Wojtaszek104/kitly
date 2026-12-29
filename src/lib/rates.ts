@@ -1,5 +1,5 @@
 // Wycena publikacji. Każda liczba ma źródło opisane w RATE_SOURCES i pokazane na stronie /kalkulator.
-// Najważniejsze ograniczenie: to szacunki portali i agencji, a nie ceny z umów. Do kalibracji na cenach z ofert w kitly.
+// Najważniejsze ograniczenie: to szacunki portali i agencji, a nie ceny z umów. Do kalibracji na cenach z ofert w briefkit.
 //
 // Zasady, których pilnują testy w rates.test.ts:
 //  1. Więcej obserwujących albo wyświetleń nigdy nie obniża ceny.

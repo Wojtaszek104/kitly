@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 
 export const metadata: Metadata = {
-  title: "Kalkulator stawek dla twórców – kitly",
+  title: "Kalkulator stawek dla twórców – briefkit",
   description:
     "Ile wziąć za rolkę, TikToka, film na YouTube i stories? Policz stawkę z wyświetleń, pracy i praw do treści.",
 };

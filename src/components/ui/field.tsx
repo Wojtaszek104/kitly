@@ -36,7 +36,7 @@ export function Select({ className, ...rest }: React.ComponentProps<"select">) {
   return <select className={cx(control, "h-12", className)} {...rest} />;
 }
 
-/** Pole z nieedytowalnym początkiem, np. „kitly.pl/@”. */
+/** Pole z nieedytowalnym początkiem, np. „briefkit.pl/@”. */
 export function PrefixInput({ prefix, className, ...rest }: React.ComponentProps<"input"> & { prefix: string }) {
   return (
     <span

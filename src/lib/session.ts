@@ -17,7 +17,7 @@ export type Company = { id: string; kind: "company" | "agency"; name: string; ci
 export type StaffRole = "support" | "admin";
 
 /**
- * Kim jest zalogowana osoba. Konto to twórca albo firma, a rola w obsłudze kitly jest dodatkiem.
+ * Kim jest zalogowana osoba. Konto to twórca albo firma, a rola w obsłudze briefkit jest dodatkiem.
  * Ukrywanie zakładek to tylko wygoda: dostępu do danych pilnuje baza (RLS i funkcje).
  */
 export const getAccount = cache(async () => {

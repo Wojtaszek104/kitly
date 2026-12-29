@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
  */
 export function ViewCounter({ kitId }: { kitId: string }) {
   useEffect(() => {
-    const key = `kitly-view-${kitId}`;
+    const key = `briefkit-view-${kitId}`;
     try {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");

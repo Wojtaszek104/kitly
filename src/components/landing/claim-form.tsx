@@ -23,7 +23,7 @@ export function ClaimForm() {
         <label className="flex h-12 min-w-0 flex-1 items-center rounded-xl px-3 text-lg focus-within:shadow-[0_0_0_3px_var(--color-violet)]">
           <span className="sr-only">Twój nick</span>
           <span aria-hidden="true" className="text-dim">
-            kitly.pl/@
+            briefkit.pl/@
           </span>
           <input
             name="nick"

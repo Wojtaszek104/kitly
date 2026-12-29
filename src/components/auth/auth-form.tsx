@@ -17,7 +17,7 @@ function friendlyError(code: string | undefined) {
   if (code === "email_address_invalid" || code === "validation_failed")
     return "Sprawdź, czy adres e-mail jest poprawny.";
   if (code === "email_address_not_authorized") {
-    return "Poczta kitly nie jest jeszcze skonfigurowana, więc nie możemy wysłać wiadomości na ten adres.";
+    return "Poczta briefkit nie jest jeszcze skonfigurowana, więc nie możemy wysłać wiadomości na ten adres.";
   }
   return "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.";
 }
@@ -94,7 +94,8 @@ export function AuthForm({ mode, nick, linkError, initialAccount = "creator" }: 
         <p className="text-lg text-ink-soft">
           {signup && nick && account === "creator" ? (
             <>
-              Podaj e-mail, a w następnym kroku zajmiesz link <strong className="break-words">kitly.pl/@{nick}</strong>.
+              Podaj e-mail, a w następnym kroku zajmiesz link{" "}
+              <strong className="break-words">briefkit.pl/@{nick}</strong>.
             </>
           ) : signup ? (
             "Podaj e-mail. Wyślemy link, którym dokończysz rejestrację, bez wymyślania hasła."

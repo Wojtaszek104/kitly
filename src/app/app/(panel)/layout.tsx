@@ -5,7 +5,7 @@ import { getAccount } from "@/lib/session";
 
 export const instant = false;
 
-/** Panel klienta: twórcy albo firmy. Obsługa kitly ma osobny panel w /admin. */
+/** Panel klienta: twórcy albo firmy. Obsługa briefkit ma osobny panel w /admin. */
 export default async function ClientPanelLayout({ children }: { children: React.ReactNode }) {
   const { supabase, profile, company, staff } = await getAccount();
   const switchTo = staff ? { href: "/admin", label: "Administracja" } : undefined;

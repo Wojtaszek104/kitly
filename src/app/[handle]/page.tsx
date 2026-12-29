@@ -19,7 +19,7 @@ const load = cache(async (param: string) => {
 
 export async function generateMetadata({ params }: PageProps<"/[handle]">): Promise<Metadata> {
   const profile = await load((await params).handle);
-  if (!profile) return { title: "Nie znaleziono profilu – kitly" };
+  if (!profile) return { title: "Nie znaleziono profilu – briefkit" };
   const { view, isPublic } = profile;
   const title = `${view.name} – media kit`;
   const description = view.bio || `Statystyki, oferta i portfolio: ${view.name}.`;

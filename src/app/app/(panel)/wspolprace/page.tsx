@@ -13,7 +13,7 @@ import { cx } from "@/lib/cx";
 import { getAccount } from "@/lib/session";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Współprace – kitly" };
+export const metadata: Metadata = { title: "Współprace – briefkit" };
 
 export default async function CollaborationsPage({ searchParams }: PageProps<"/app/wspolprace">) {
   const { supabase, profile, company } = await getAccount();
@@ -48,7 +48,7 @@ export default async function CollaborationsPage({ searchParams }: PageProps<"/a
           <CardTitle>{company ? "Dodaj pierwszą współpracę" : "Nie masz jeszcze współprac"}</CardTitle>
           <p className="max-w-xl text-ink-soft">
             {company
-              ? "Podaj nick twórcy na kitly i wpisz, co u niego zamawiasz. Gdy potwierdzi, zobaczysz tu linki do publikacji i wyświetlenia."
+              ? "Podaj nick twórcy na briefkit i wpisz, co u niego zamawiasz. Gdy potwierdzi, zobaczysz tu linki do publikacji i wyświetlenia."
               : "Gdy firma lub agencja doda współpracę z Tobą, zaproszenie pojawi się tutaj. Wystarczy, że zna Twój link."}
           </p>
           {company ? (

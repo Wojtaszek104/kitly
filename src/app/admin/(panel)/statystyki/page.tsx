@@ -7,7 +7,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { requireAdmin } from "@/lib/session";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Statystyki serwisu – kitly" };
+export const metadata: Metadata = { title: "Statystyki serwisu – briefkit" };
 
 const PERIODS = [
   { days: 7, label: "7 dni" },
@@ -65,7 +65,11 @@ export default async function AdminStatsPage({ searchParams }: PageProps<"/admin
       ) : (
         <>
           <dl className="grid gap-y-6 border-y border-line py-6 sm:grid-cols-3 sm:divide-x sm:divide-line">
-            <Headline label="Nowe konta" value={s.accounts.now} note={`Razem w kitly: ${nf.format(s.accounts.total)}`}>
+            <Headline
+              label="Nowe konta"
+              value={s.accounts.now}
+              note={`Razem w briefkit: ${nf.format(s.accounts.total)}`}
+            >
               <Change now={s.accounts.now} before={s.accounts.before} />
             </Headline>
             <Headline

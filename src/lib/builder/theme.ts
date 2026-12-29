@@ -30,6 +30,7 @@ export function colorVars({ fill, text, accent, tag }: Palette): Record<string, 
     "--color-mist": mix(base, text, 0.05),
     "--color-lilac": soft,
     "--color-ink": text,
+    "--color-logo": text,
     "--color-ink-soft": mix(text, base, 0.12),
     "--color-dim": mix(text, base, 0.25),
     "--color-link": linkOn(base),
@@ -85,7 +86,7 @@ export function blockVars(b: Block, t: PageTheme): Record<string, string> | unde
 
 export const PALETTES: { name: string; theme: Pick<PageTheme, "background" | "text" | "accent" | "tag"> }[] = [
   {
-    name: "Kitly",
+    name: "Briefkit",
     theme: { background: { type: "solid", color: "#ffffff" }, text: "#21123f", accent: "#5b34f2", tag: "#ffcf33" },
   },
   {

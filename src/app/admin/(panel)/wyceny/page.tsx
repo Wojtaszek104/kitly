@@ -8,7 +8,7 @@ import { requireStaff } from "@/lib/session";
 import { handleQuote } from "./actions";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Wyceny – kitly" };
+export const metadata: Metadata = { title: "Wyceny – briefkit" };
 
 type QuoteRow = {
   id: string;
@@ -57,7 +57,7 @@ export default async function QuotesPage() {
               <p className="max-w-full break-words whitespace-pre-line">{q.note}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={`mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent("Wycena współpracy, kitly")}`}
+                  href={`mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent("Wycena współpracy, briefkit")}`}
                   className="flex min-h-11 items-center rounded-xl bg-violet px-4 text-sm font-bold text-on-violet hover:bg-violet-deep"
                 >
                   Odpisz na {q.email}

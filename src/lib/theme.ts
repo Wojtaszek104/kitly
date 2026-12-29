@@ -1,7 +1,7 @@
 export type Theme = "light" | "dark";
 
-const KEY = "kitly-motyw";
-const CHANNEL = "kitly-theme-change";
+const KEY = "briefkit-motyw";
+const CHANNEL = "briefkit-theme-change";
 const BAR = { light: "#f7f5fe", dark: "#130c23" };
 
 /**

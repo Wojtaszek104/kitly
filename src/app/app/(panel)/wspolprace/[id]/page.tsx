@@ -14,7 +14,7 @@ import { COLLABORATION_SELECT, dateLabel, priceLabel, type Collaboration } from 
 import { getAccount } from "@/lib/session";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Współpraca – kitly" };
+export const metadata: Metadata = { title: "Współpraca – briefkit" };
 
 export default async function CollaborationPage({ params }: PageProps<"/app/wspolprace/[id]">) {
   const { supabase, profile, company } = await getAccount();
@@ -79,7 +79,7 @@ export default async function CollaborationPage({ params }: PageProps<"/app/wspo
           ))}
         </ul>
         {side === "company" && started && (
-          <p className="text-sm text-dim">Linki i wyświetlenia podaje twórca. Kitly nie pobiera ich z platform.</p>
+          <p className="text-sm text-dim">Linki i wyświetlenia podaje twórca. Briefkit nie pobiera ich z platform.</p>
         )}
       </Card>
     </div>

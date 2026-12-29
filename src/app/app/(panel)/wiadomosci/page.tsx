@@ -5,7 +5,7 @@ import { PageTitle } from "@/components/ui/heading";
 import { requireProfile } from "@/lib/session";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Wiadomości – kitly" };
+export const metadata: Metadata = { title: "Wiadomości – briefkit" };
 
 export default async function MessagesPage() {
   const { supabase, profile } = await requireProfile();

@@ -1,4 +1,4 @@
-# kitly
+# briefkit
 
 Media kit, cennik i współprace dla mikroinfluencerów. Next.js 16, Supabase, Tailwind 4.
 

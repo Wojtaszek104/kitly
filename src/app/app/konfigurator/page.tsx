@@ -6,7 +6,7 @@ import { requireProfile } from "@/lib/session";
 import { CUSTOM, isTemplate } from "@/lib/templates";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Konfigurator – kitly" };
+export const metadata: Metadata = { title: "Konfigurator – briefkit" };
 
 export default async function ConfiguratorPage({ searchParams }: PageProps<"/app/konfigurator">) {
   const { user, profile } = await requireProfile();

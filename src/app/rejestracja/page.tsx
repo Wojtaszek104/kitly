@@ -4,7 +4,7 @@ import { AuthForm } from "@/components/auth/auth-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { handleSchema } from "@/lib/handle";
 
-export const metadata: Metadata = { title: "Załóż konto – kitly" };
+export const metadata: Metadata = { title: "Załóż konto – briefkit" };
 
 export default function SignupPage({ searchParams }: PageProps<"/rejestracja">) {
   return (

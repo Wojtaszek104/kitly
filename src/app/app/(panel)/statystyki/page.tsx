@@ -8,7 +8,7 @@ import { requireProfile } from "@/lib/session";
 import { daysAgo } from "@/lib/stats";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Statystyki – kitly" };
+export const metadata: Metadata = { title: "Statystyki – briefkit" };
 
 export default async function StatsPage({ searchParams }: PageProps<"/app/statystyki">) {
   const { okres } = await searchParams;

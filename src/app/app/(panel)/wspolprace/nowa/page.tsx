@@ -5,7 +5,7 @@ import { PageTitle } from "@/components/ui/heading";
 import { requireCompany } from "@/lib/session";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Nowa współpraca – kitly" };
+export const metadata: Metadata = { title: "Nowa współpraca – briefkit" };
 
 export default async function NewCollaborationPage() {
   const { company } = await requireCompany();

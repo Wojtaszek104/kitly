@@ -22,7 +22,7 @@ import { daysAgo, type DayViews } from "@/lib/stats";
 import { CUSTOM, TEMPLATES } from "@/lib/templates";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Podgląd konta – kitly" };
+export const metadata: Metadata = { title: "Podgląd konta – briefkit" };
 
 type Snapshot = {
   expires_at: string;

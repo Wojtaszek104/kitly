@@ -38,11 +38,11 @@ const NEXT = [
 const FAQ = [
   [
     "Ile to kosztuje?",
-    "Kitly jest w wersji testowej i korzystasz z niego za darmo. Jeśli dojdzie płatny plan, korzystanie z niego będzie Twoją decyzją.",
+    "Briefkit jest w wersji testowej i korzystasz z niego za darmo. Jeśli dojdzie płatny plan, korzystanie z niego będzie Twoją decyzją.",
   ],
   [
     "Ilu obserwujących muszę mieć?",
-    "Nie ma progu. Kitly powstaje z myślą o twórcach od około tysiąca do 30 tysięcy obserwujących oraz o osobach, które nagrywają filmy dla marek bez publikowania ich u siebie.",
+    "Nie ma progu. Briefkit powstaje z myślą o twórcach od około tysiąca do 30 tysięcy obserwujących oraz o osobach, które nagrywają filmy dla marek bez publikowania ich u siebie.",
   ],
   [
     "Skąd bierze się szacunek stawki?",
@@ -90,7 +90,9 @@ export default function Home() {
               ))}
               <div className="scroll-in scroll-right mt-6 flex w-fit max-w-full flex-col gap-3 self-end rounded-3xl rounded-br-md bg-surface p-5 text-ink">
                 <p>Tu jest wszystko:</p>
-                <p className="font-display text-xl font-bold break-words text-link sm:text-2xl">kitly.pl/@ola.gotuje</p>
+                <p className="font-display text-xl font-bold break-words text-link sm:text-2xl">
+                  briefkit.pl/@ola.gotuje
+                </p>
                 <PriceTag className="w-fit text-base">od 350 zł za rolkę</PriceTag>
               </div>
             </div>
