@@ -13,7 +13,7 @@
         <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#3d3059">
           Kliknij przycisk, żeby wejść na swoje konto. Link działa tylko raz i wygasa po godzinie.
         </p>
-        <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}"
+        <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}"
            style="display:inline-block;background:#5b34f2;color:#ffffff;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 28px;border-radius:12px">
           Wejdź do briefkit
         </a>

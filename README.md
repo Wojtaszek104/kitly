@@ -11,6 +11,22 @@ npm run dev
 
 W `.env.local` potrzebne są `NEXT_PUBLIC_SUPABASE_URL` i `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase, Project Settings, API).
 
+## Gałęzie i serwer
+
+- Nowe rzeczy powstają na `feat/...`, a PR idzie do `dev`. Tam sprawdzamy je na stronie testowej.
+- Gdy wszystko działa, robimy PR z `dev` do `main`. Merge do `main` wgrywa stronę dla użytkowników.
+- Gałęzi `dev` nie usuwamy.
+
+| | Produkcja | Test | Komputer |
+|---|---|---|---|
+| Gałąź | `main` | `dev` | dowolna |
+| Adres | briefkit.pl | dev.briefkit.pl | localhost:3000 |
+| Baza Supabase | produkcyjna | testowa | testowa |
+
+Zmienne na serwerze: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (osobne dla produkcji i testów) oraz `INDEXING=on`, tylko na produkcji i dopiero po starcie. Bez niej strona nie pokaże się w Google.
+
+Migrację uruchamiamy najpierw w bazie testowej, a w produkcyjnej tuż przed merge do `main`.
+
 ## Testy
 
 ```bash

@@ -15,6 +15,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pl" data-theme="light" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <ThemeKeeper />
+        {/* VERCEL_ENV ustawia serwer: "production" dla main, "preview" dla dev i innych gałęzi. */}
+        {process.env.VERCEL_ENV === "preview" && (
+          <p className="bg-tag px-5 py-1 text-center text-sm font-bold text-on-tag">Wersja testowa</p>
+        )}
         {children}
       </body>
     </html>
