@@ -14,7 +14,11 @@
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@fontsource-variable/nunito": "^6.0.1",
+    "@fontsource-variable/playfair-display": "^6.0.1",
     "@fontsource-variable/red-hat-display": "^6.0.0",
+    "@fontsource-variable/unbounded": "^6.0.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",

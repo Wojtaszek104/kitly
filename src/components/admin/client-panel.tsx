@@ -8,6 +8,7 @@ import { compactNumber, platformUrl } from "@/lib/format";
 import { PLATFORMS } from "@/lib/options";
 import { ClientPanelFrame } from "./client-panel-frame";
 import { CopyText } from "./copy-text";
+import { PlanForm } from "./plan-form";
 import { OpenViewForm } from "./open-view-form";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -28,7 +29,15 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-export function ClientPanel({ client: c, closeHref }: { client: ClientDetails; closeHref: string }) {
+export function ClientPanel({
+  client: c,
+  closeHref,
+  isAdmin,
+}: {
+  client: ClientDetails;
+  closeHref: string;
+  isAdmin: boolean;
+}) {
   const p = c.profile;
   const checks: [string, boolean][] = p
     ? [
@@ -92,6 +101,12 @@ export function ClientPanel({ client: c, closeHref }: { client: ClientDetails; c
           </Fact>
         </dl>
       </Section>
+
+      {p && isAdmin && (
+        <Section title="Plan">
+          <PlanForm clientId={c.id} premium={c.plan === "premium"} />
+        </Section>
+      )}
 
       {p && (
         <Section title="Profil">

@@ -40,7 +40,10 @@ export default async function AdminStatsPage({ searchParams }: PageProps<"/admin
   const { supabase } = await requireAdmin();
   const { okres } = await searchParams;
   const period = PERIODS.find((p) => String(p.days) === okres) ?? PERIODS[1];
-  const { data, error } = await supabase.rpc("admin_stats", { p_days: period.days });
+  const [{ data, error }, interest] = await Promise.all([
+    supabase.rpc("admin_stats", { p_days: period.days }),
+    supabase.rpc("admin_interest"),
+  ]);
   if (error) console.error("[admin/statystyki] Supabase error:", error);
   const s = data as Stats | null;
 
@@ -75,7 +78,7 @@ export default async function AdminStatsPage({ searchParams }: PageProps<"/admin
             <Headline
               label="Aktywne Premium"
               value={s.premium.active}
-              note={`${share(s.premium.active, s.premium.creators)}% z ${nf.format(s.premium.creators)} twórców`}
+              note={`${share(s.premium.active, s.premium.creators)}% z ${nf.format(s.premium.creators)} twórców. Czeka na start: ${nf.format(interest.data ?? 0)}`}
             />
           </dl>
 

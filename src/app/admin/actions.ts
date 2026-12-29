@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireStaff } from "@/lib/session";
@@ -43,4 +43,23 @@ export async function closeAccountView(id: string) {
   if (error) console.error("[closeAccountView] Supabase error:", error);
   revalidatePath("/admin", "layout");
   redirect(`/admin/klienci?klient=${id}`);
+}
+
+export type PlanState = { error?: string };
+
+const planSchema = z.object({ id: z.guid(), days: z.enum(["0", "30", "365"]) });
+
+/** Ręczne nadanie albo odebranie Premium, np. testerom. Rolę administratora sprawdza baza. */
+export async function setClientPlan(_prev: PlanState, fd: FormData): Promise<PlanState> {
+  const parsed = planSchema.safeParse({ id: fd.get("id"), days: fd.get("days") });
+  if (!parsed.success) return { error: "Wybierz okres z listy." };
+  const { supabase } = await requireStaff();
+  const days = Number(parsed.data.days);
+  const { error } = await supabase.rpc("set_client_plan", { p_id: parsed.data.id, p_days: days || null });
+  if (error) {
+    console.error("[setClientPlan] Supabase error:", error);
+    return { error: "Nie udało się zmienić planu." };
+  }
+  refresh();
+  return {};
 }

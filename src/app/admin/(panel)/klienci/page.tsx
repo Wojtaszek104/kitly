@@ -28,7 +28,7 @@ export const metadata: Metadata = { title: "Klienci – kitly" };
 const number = new Intl.NumberFormat("pl-PL");
 
 export default async function ClientsPage({ searchParams }: PageProps<"/admin/klienci">) {
-  const { supabase } = await requireStaff();
+  const { supabase, staff } = await requireStaff();
   const state = parseListState(await searchParams);
 
   const [list, details] = await Promise.all([
@@ -120,7 +120,14 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/kl
           </nav>
         )}
       </div>
-      {client && <ClientPanel key={client.id} client={client} closeHref={listHref(state, { klient: null })} />}
+      {client && (
+        <ClientPanel
+          isAdmin={staff === "admin"}
+          key={client.id}
+          client={client}
+          closeHref={listHref(state, { klient: null })}
+        />
+      )}
     </div>
   );
 }

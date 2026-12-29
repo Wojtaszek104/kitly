@@ -19,7 +19,7 @@ import { companyNav, creatorNav } from "@/lib/nav";
 import { toLoadedProfile } from "@/lib/profile";
 import { requireStaff } from "@/lib/session";
 import { daysAgo, type DayViews } from "@/lib/stats";
-import { TEMPLATES } from "@/lib/templates";
+import { CUSTOM, TEMPLATES } from "@/lib/templates";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Podgląd konta – kitly" };
@@ -168,12 +168,20 @@ function CreatorTab({ tab, base, days, profile, snapshot }: CreatorProps) {
       </div>
     );
   }
-  const { template, view } = toLoadedProfile(profile);
+  const { template, view, layout } = toLoadedProfile(profile);
   return (
     <div className="flex flex-col gap-8">
-      <PageTitle hint={`Klient używa szablonu ${TEMPLATES.find((t) => t.id === template)?.name}.`}>Szablony</PageTitle>
+      <PageTitle
+        hint={
+          template === CUSTOM
+            ? "Klient używa własnego układu z konfiguratora."
+            : `Klient używa szablonu ${TEMPLATES.find((t) => t.id === template)?.name}.`
+        }
+      >
+        Szablony
+      </PageTitle>
       <div className="still overflow-hidden rounded-3xl border border-line" inert>
-        <ProfileTemplate template={template} p={view} contact={null} />
+        <ProfileTemplate template={template} layout={layout} p={view} contact={null} />
       </div>
     </div>
   );
