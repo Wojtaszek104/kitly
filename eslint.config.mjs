@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Zewnętrzny skill, nie nasz kod:
+    ".claude/skills/impeccable/**",
   ]),
 ]);
 
