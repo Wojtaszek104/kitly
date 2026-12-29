@@ -1,14 +1,22 @@
-import { z } from "zod";
-
 /** Zasady i komunikaty logowania. Bez serwera i bazy, żeby dało się je testować. */
 
-export const PASSWORD_MIN = 8;
+/** Wymagania dla nowego hasła. Ta sama lista jest pokazana pod polem i sprawdzana przy wysyłaniu. */
+export const PASSWORD_RULES: { label: string; test: (v: string) => boolean }[] = [
+  { label: "min. 8 znaków", test: (v) => v.length >= 8 },
+  { label: "mała litera", test: (v) => /\p{Ll}/u.test(v) },
+  { label: "duża litera", test: (v) => /\p{Lu}/u.test(v) },
+  { label: "znak specjalny, np. ! ? #", test: (v) => /[^\p{L}\p{N}\s]/u.test(v) },
+];
 
-// bcrypt w Supabase bierze pod uwagę tylko 72 bajty, a polska litera zajmuje dwa.
-export const passwordSchema = z
-  .string()
-  .min(PASSWORD_MIN, `Hasło musi mieć min. ${PASSWORD_MIN} znaków.`)
-  .refine((v) => new TextEncoder().encode(v).length <= 72, "To hasło jest za długie. Skróć je do 70 znaków.");
+/** Pierwszy problem z nowym hasłem albo pusty tekst. */
+export function newPasswordError(password: string, repeat: string) {
+  const missing = PASSWORD_RULES.filter((r) => !r.test(password)).map((r) => r.label);
+  if (missing.length) return `W haśle brakuje: ${missing.join("; ")}.`;
+  // bcrypt w Supabase bierze pod uwagę tylko 72 bajty, a polska litera zajmuje dwa.
+  if (new TextEncoder().encode(password).length > 72) return "To hasło jest za długie. Skróć je.";
+  if (password !== repeat) return "Hasła nie są takie same.";
+  return "";
+}
 
 const MESSAGES: Record<string, string> = {
   // Celowo nie mówimy, czy konto z tym adresem istnieje.

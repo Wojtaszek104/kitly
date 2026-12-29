@@ -4,11 +4,11 @@ import { useState } from "react";
 import { AccountTypePicker, type AccountType } from "@/components/auth/account-type-picker";
 import { CheckInbox } from "@/components/auth/check-inbox";
 import { GoogleButton } from "@/components/auth/google-button";
-import { PasswordField } from "@/components/auth/password-field";
+import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
-import { authError, PASSWORD_MIN, passwordSchema } from "@/lib/auth";
+import { authError, newPasswordError } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = { nick?: string; initialAccount?: AccountType; google: boolean; children: React.ReactNode };
@@ -17,18 +17,19 @@ export function SignupForm({ nick, initialAccount = "creator", google, children 
   const [account, setAccount] = useState<AccountType>(initialAccount);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = passwordSchema.safeParse(password);
-    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    const problem = newPasswordError(password, repeat);
+    if (problem) return setError(problem);
     setStatus("sending");
     setError("");
     const { data, error } = await createClient().auth.signUp({
       email: email.trim(),
-      password: parsed.data,
+      password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
         // Tylko podpowiedź dla następnego kroku. Rola powstaje dopiero w bazie.
@@ -73,13 +74,17 @@ export function SignupForm({ nick, initialAccount = "creator", google, children 
             placeholder="ola@example.com"
           />
         </Field>
-        <PasswordField
-          label="Hasło"
-          hint={`Min. ${PASSWORD_MIN} znaków.`}
-          name="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+        <NewPasswordFields
+          password={password}
+          repeat={repeat}
+          onPassword={(v) => {
+            setPassword(v);
+            setError("");
+          }}
+          onRepeat={(v) => {
+            setRepeat(v);
+            setError("");
+          }}
         />
         <Alert>{error}</Alert>
         <Button type="submit" disabled={status === "sending"}>
