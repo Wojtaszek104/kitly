@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { parseFirstOffer } from "@/lib/first-offer";
 import { requireUser } from "@/lib/session";
 import { handleSchema, isReserved } from "@/lib/handle";
 
@@ -43,6 +44,23 @@ export async function createProfile(_prev: StartState, formData: FormData): Prom
     console.error("[createProfile] Supabase error:", error);
     const details = process.env.NODE_ENV === "development" ? ` (${error.code}: ${error.message})` : "";
     return { ...raw, error: `Nie udało się zapisać profilu. Spróbuj ponownie.${details}` };
+  }
+
+  // Stawka policzona przed rejestracją. Profil już jest, więc błąd tutaj nie może zatrzymać zakładania konta.
+  const offer = parseFirstOffer(user.user_metadata?.offer, user.user_metadata?.offer_price);
+  if (offer) {
+    const { error } = await supabase.rpc("save_offers", {
+      p_items: [
+        {
+          id: crypto.randomUUID(),
+          title: offer.title,
+          description: null,
+          price_type: "from",
+          price_pln: offer.price,
+        },
+      ],
+    });
+    if (error) console.error("[createProfile] first offer:", error);
   }
 
   redirect("/app/edytor");

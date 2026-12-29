@@ -12,7 +12,13 @@ export const viewport: Viewport = { themeColor: "#f7f5fe" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pl" data-theme="light" className="h-full antialiased" suppressHydrationWarning>
+    <html
+      lang="pl"
+      data-scroll-behavior="smooth"
+      data-theme="light"
+      className="h-full antialiased"
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col">
         <ThemeKeeper />
         {/* VERCEL_ENV ustawia serwer: "production" dla main, "preview" dla dev i innych gałęzi. */}

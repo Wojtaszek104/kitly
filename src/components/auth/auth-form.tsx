@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import type { FirstOffer } from "@/lib/first-offer";
 import { createClient } from "@/lib/supabase/client";
 import { AccountTypePicker, type AccountType } from "@/components/auth/account-type-picker";
+import { PriceTag } from "@/components/brand/price-tag";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+
+const pl = new Intl.NumberFormat("pl-PL", { useGrouping: "always" });
 
 type Mode = "login" | "signup";
 
@@ -22,9 +26,15 @@ function friendlyError(code: string | undefined) {
   return "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę.";
 }
 
-type Props = { mode: Mode; nick?: string; linkError?: boolean; initialAccount?: AccountType };
+type Props = {
+  mode: Mode;
+  nick?: string;
+  offer?: FirstOffer;
+  linkError?: boolean;
+  initialAccount?: AccountType;
+};
 
-export function AuthForm({ mode, nick, linkError, initialAccount = "creator" }: Props) {
+export function AuthForm({ mode, nick, offer, linkError, initialAccount = "creator" }: Props) {
   const [account, setAccount] = useState<AccountType>(initialAccount);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -41,7 +51,10 @@ export function AuthForm({ mode, nick, linkError, initialAccount = "creator" }: 
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
         // Tylko podpowiedź dla następnego kroku. Rola powstaje dopiero w bazie.
-        data: mode === "signup" ? { account, ...(nick && { nick }) } : undefined,
+        data:
+          mode === "signup"
+            ? { account, ...(nick && { nick }), ...(offer && { offer: offer.code, offer_price: offer.price }) }
+            : undefined,
       },
     });
     if (error) {
@@ -104,6 +117,15 @@ export function AuthForm({ mode, nick, linkError, initialAccount = "creator" }: 
           )}
         </p>
       </div>
+      {signup && offer && account === "creator" && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-lilac p-4">
+          <p className="text-sm text-ink-soft">Ten pakiet dodamy do Twojej oferty:</p>
+          <p className="flex flex-wrap items-center justify-between gap-3 font-semibold">
+            {offer.title}
+            <PriceTag>{`od ${pl.format(offer.price)} zł`}</PriceTag>
+          </p>
+        </div>
+      )}
       <form onSubmit={submit} className="flex flex-col gap-4">
         {signup && <AccountTypePicker value={account} onChange={setAccount} />}
         <Field label="Adres e-mail">
