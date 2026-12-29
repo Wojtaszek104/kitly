@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Calculator,
   Building2,
   ChartColumn,
   Handshake,
@@ -19,6 +20,7 @@ const ICONS = {
   chart: ChartColumn,
   user: UserRound,
   handshake: Handshake,
+  calculator: Calculator,
   message: MessageSquare,
   layout: LayoutTemplate,
   building: Building2,

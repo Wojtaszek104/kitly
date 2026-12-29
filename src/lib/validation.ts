@@ -169,6 +169,20 @@ export const collaborationItemSchema = z.object({
 
 // ---------- Formularz na publicznym profilu ----------
 
+/** Prośba o ręczną wycenę z /kalkulator. */
+export const quoteRequestSchema = z.object({
+  name: z.string().trim().min(2, "Podaj imię lub pseudonim.").max(80),
+  email: z.string().trim().pipe(z.email("Podaj poprawny adres e-mail.").max(200)),
+  // Ludzie wklejają adres bez „https://”. Dopisujemy je, a inne protokoły (np. javascript:) odrzucamy.
+  url: z
+    .string()
+    .trim()
+    .transform((v) => (/^[a-z][a-z\d+.-]*:/i.test(v) ? v : `https://${v}`))
+    .pipe(z.url({ protocol: /^https?$/, hostname: /\./, error: "Wklej link do swojego profilu." }).max(300)),
+  note: z.string().trim().min(10, "Napisz w kilku słowach, o co prosi marka.").max(2000),
+  estimate: z.string().max(1500),
+});
+
 export const contactSchema = z.object({
   handle: z.string().max(30),
   name: z.string().trim().min(2, "Podaj imię lub nazwę firmy.").max(80),

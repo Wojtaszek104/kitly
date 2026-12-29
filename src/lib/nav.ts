@@ -2,7 +2,7 @@
 export type NavItem = {
   href: string;
   label: string;
-  icon: "chart" | "user" | "handshake" | "message" | "layout" | "building" | "users" | "team";
+  icon: "chart" | "user" | "handshake" | "message" | "layout" | "building" | "users" | "team" | "calculator";
   badge?: number;
 };
 
@@ -19,8 +19,9 @@ export const companyNav = (base: string): NavItem[] => [
   { href: `${base}/firma`, label: "Dane firmy", icon: "building" },
 ];
 
-export const adminNav = (isAdmin: boolean): NavItem[] => [
+export const adminNav = (isAdmin: boolean, badges: { quotes?: number } = {}): NavItem[] => [
   { href: "/admin/klienci", label: "Klienci", icon: "users" },
+  { href: "/admin/wyceny", label: "Wyceny", icon: "calculator", badge: badges.quotes },
   ...(isAdmin
     ? ([
         { href: "/admin/statystyki", label: "Statystyki", icon: "chart" },
