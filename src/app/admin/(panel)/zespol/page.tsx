@@ -5,7 +5,7 @@ import { requireAdmin, type StaffRole } from "@/lib/session";
 import { TeamCard } from "./team-card";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Zespół – kitly" };
+export const metadata: Metadata = { title: "Zespół – briefkit" };
 
 export default async function TeamPage() {
   const { supabase, user } = await requireAdmin();

@@ -14,6 +14,7 @@ import {
   listHref,
   parseListState,
   relativeDay,
+  searchTerm,
   typeLabel,
   type ClientDetails,
   type ClientList,
@@ -23,7 +24,7 @@ import { cx } from "@/lib/cx";
 import { requireStaff } from "@/lib/session";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Klienci – kitly" };
+export const metadata: Metadata = { title: "Klienci – briefkit" };
 
 const number = new Intl.NumberFormat("pl-PL");
 
@@ -33,7 +34,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/admin/kl
 
   const [list, details] = await Promise.all([
     supabase.rpc("admin_clients", {
-      p_query: state.q,
+      p_query: searchTerm(state.q),
       p_type: state.typ,
       p_plan: state.plan,
       p_state: state.stan,

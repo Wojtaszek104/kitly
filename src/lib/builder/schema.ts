@@ -17,6 +17,7 @@ export const fillSchema = z.discriminatedUnion("type", [
 export type Fill = z.infer<typeof fillSchema>;
 
 export const FONTS = {
+  // Identyfikator z pierwszej nazwy aplikacji. Jest zapisany w układach w bazie, więc zostaje.
   kitly: { label: "Red Hat Display", css: '"Red Hat Display Variable", Tahoma, Arial, sans-serif' },
   elegancka: { label: "Playfair Display", css: '"Playfair Display Variable", Georgia, serif' },
   miekka: { label: "Nunito", css: '"Nunito Variable", Tahoma, Arial, sans-serif' },

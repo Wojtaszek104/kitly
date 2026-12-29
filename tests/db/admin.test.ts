@@ -24,7 +24,7 @@ const search = (s: Search) => (c: Client) =>
   ]);
 const names = (l: ClientList) => l.rows.map((r) => r.name);
 
-describe("role w zespole kitly", () => {
+describe("role w zespole briefkit", () => {
   const db = useDatabase();
   const setRole = (email: string, role: string | null) => (c: Client) =>
     c.rows("select set_staff_role($1, $2)", [email, role]);
@@ -93,7 +93,6 @@ describe("wyszukiwarka klientów", () => {
   it.each([
     ["bez polskich znaków", "lacka"],
     ["wielkimi literami i w innej kolejności", "ŁÓDŹ ola"],
-    ["wklejony link do profilu", "https://kitly.pl/@ola.gotuje"],
     ["nick z @", "@ola.gotuje"],
     ["nazwa konta na Instagramie", "kuchnia_oli"],
   ])("znajduje: %s", async (_, q) => {
@@ -114,7 +113,7 @@ describe("wyszukiwarka klientów", () => {
     expect((await db.as(staff, search({ q: "'; drop table profiles; --" }))).total).toBe(0);
   });
 
-  it("liczy typy i pomija pracowników kitly", async () => {
+  it("liczy typy i pomija pracowników briefkit", async () => {
     const result = await db.as(await setup(), search({}));
     expect(result.total).toBe(4);
     expect(result.counts).toEqual({ creator: 2, agency: 1, none: 1 });

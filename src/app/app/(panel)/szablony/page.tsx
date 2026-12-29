@@ -8,7 +8,7 @@ import { requireProfile } from "@/lib/session";
 import { CUSTOM, TEMPLATES } from "@/lib/templates";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Szablony – kitly" };
+export const metadata: Metadata = { title: "Szablony – briefkit" };
 
 export default async function TemplatesPage() {
   const { profile } = await requireProfile();

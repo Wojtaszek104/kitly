@@ -14,6 +14,7 @@ const RESERVED = new Set([
   "api",
   "kalkulator",
   "admin",
+  "briefkit",
   "kitly",
   "premium",
   "ustawienia",

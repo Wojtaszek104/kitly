@@ -17,7 +17,7 @@ export function StartForm({ nick }: { nick: string }) {
       </Field>
       <Field label="Twój link" hint="Małe litery, cyfry, kropka i podkreślnik. Najlepiej jak na Instagramie.">
         <PrefixInput
-          prefix="kitly.pl/@"
+          prefix="briefkit.pl/@"
           name="handle"
           required
           autoCapitalize="none"

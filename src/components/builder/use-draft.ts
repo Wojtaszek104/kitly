@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { parseLayout, type Layout } from "@/lib/builder/schema";
 
-const keyOf = (handle: string) => `kitly-szkic-${handle}`;
+const keyOf = (handle: string) => `briefkit-szkic-${handle}`;
 
 /** Niezapisana praca zostaje w przeglądarce, żeby nie zginęła po odświeżeniu albo braku Premium. */
 export function readDraft(handle: string): Layout | null {

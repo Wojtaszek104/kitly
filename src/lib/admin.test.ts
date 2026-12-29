@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { change, listHref, parseListState, relativeDay } from "./admin";
+import { change, listHref, parseListState, relativeDay, searchTerm } from "./admin";
 
 describe("adres listy klientów", () => {
   it("ignoruje nieznane i złośliwe wartości", () => {
@@ -9,7 +9,7 @@ describe("adres listy klientów", () => {
 
   it("zapisuje i odczytuje ten sam stan", () => {
     const state = parseListState({ q: "ola łódź", typ: "creator", sort: "name", kierunek: "asc", strona: "3" });
-    const url = new URL(listHref(state, { strona: 3 }), "https://kitly.pl");
+    const url = new URL(listHref(state, { strona: 3 }), "https://briefkit.pl");
     expect(parseListState(Object.fromEntries(url.searchParams))).toEqual(state);
   });
 
@@ -45,4 +45,17 @@ describe("dni względem dziś", () => {
     expect(relativeDay(iso, now)).toBe(text);
   });
   it("brak logowania to nigdy", () => expect(relativeDay(null, now)).toBe("nigdy"));
+});
+
+describe("szukanie klienta", () => {
+  it.each([
+    "https://briefkit.pl/@ola.gotuje",
+    "www.briefkit.pl/@ola.gotuje",
+    "http://localhost:3000/@ola.gotuje",
+    " @ola.gotuje ",
+  ])("link „%s” szuka po nicku", (q) => expect(searchTerm(q)).toBe("@ola.gotuje"));
+
+  it.each(["ola@example.com", "Ola Łącka", "50/50"])("nie zmienia zwykłego tekstu: %s", (q) => {
+    expect(searchTerm(q)).toBe(q);
+  });
 });

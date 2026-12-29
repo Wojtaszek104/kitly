@@ -15,6 +15,9 @@
   --color-link: #5b34f2;
   --color-link-deep: #3f1fc4;
 
+  /* Logo: fioletowe na jasnym, białe na ciemnym */
+  --color-logo: #5b34f2;
+
   /* Linie */
   --color-line: #dad3ec;
   --color-edge: #8b80a8;
@@ -56,6 +59,7 @@
   --color-dim: #a99fc6;
   --color-link: #ab97ff;
   --color-link-deep: #cbbfff;
+  --color-logo: #ffffff;
 
   --color-line: #40335f;
   --color-edge: #8b7fae;

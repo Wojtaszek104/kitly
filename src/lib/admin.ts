@@ -101,6 +101,9 @@ export function parseListState(raw: Raw): ListState {
   };
 }
 
+/** Wklejony link do profilu szuka po nicku, niezależnie od domeny, pod którą działa aplikacja. */
+export const searchTerm = (q: string) => q.trim().replace(/^(https?:\/\/)?[^\s/@]+\/@/i, "@");
+
 /** Zmiana filtra, szukania lub sortowania zawsze wraca na pierwszą stronę. */
 export function listHref(state: ListState, patch: Partial<ListState>) {
   const next = { ...state, ...("klient" in patch || "strona" in patch ? {} : { strona: 1 }), ...patch };

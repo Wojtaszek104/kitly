@@ -28,7 +28,7 @@ export async function openAccountView(_prev: OpenViewState, fd: FormData): Promi
   const { error } = await supabase.rpc("open_account_view", { p_id: id, p_reason: reason, p_note: note });
   if (error) {
     if (error.message.includes("not_allowed"))
-      return { error: "Konta zespołu kitly może oglądać tylko administrator." };
+      return { error: "Konta zespołu briefkit może oglądać tylko administrator." };
     console.error("[openAccountView] Supabase error:", error);
     return { error: "Nie udało się otworzyć podglądu. Spróbuj ponownie." };
   }

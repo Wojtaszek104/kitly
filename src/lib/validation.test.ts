@@ -70,7 +70,7 @@ describe("linki", () => {
 describe("nowa współpraca", () => {
   const base = { handle: "ola.gotuje", title: "Otwarcie", client: "", price: "", due: "" };
 
-  it.each(["ola.gotuje", "@ola.gotuje", "https://kitly.pl/@ola.gotuje", " Ola.Gotuje "])(
+  it.each(["ola.gotuje", "@ola.gotuje", "https://briefkit.pl/@ola.gotuje", " Ola.Gotuje "])(
     "rozpoznaje twórcę z „%s”",
     (handle) => {
       expect(collaborationSchema.parse({ ...base, handle }).handle).toBe("ola.gotuje");

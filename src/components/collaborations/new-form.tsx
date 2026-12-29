@@ -18,7 +18,7 @@ export function NewCollaborationForm({ agency }: { agency: boolean }) {
       <Card as="div">
         <Field label="Twórca" hint="Nick z linku do profilu. Profil musi być opublikowany.">
           <PrefixInput
-            prefix="kitly.pl/@"
+            prefix="briefkit.pl/@"
             name="handle"
             required
             autoCapitalize="none"

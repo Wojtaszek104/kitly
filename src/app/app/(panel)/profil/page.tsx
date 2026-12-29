@@ -12,7 +12,7 @@ import { KIT_SELECT, toKitData } from "@/lib/kit-data";
 import { requireProfile } from "@/lib/session";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Profil – kitly" };
+export const metadata: Metadata = { title: "Profil – briefkit" };
 
 export default async function ProfilePage({ searchParams }: PageProps<"/app/profil">) {
   const { opublikowano } = await searchParams;

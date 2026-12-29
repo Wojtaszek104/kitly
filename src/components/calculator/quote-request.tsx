@@ -62,7 +62,7 @@ export function QuoteRequest({ estimate }: { estimate: string }) {
             {pending ? "Wysyłam…" : "Poproś o wycenę"}
           </Button>
           <p className="text-sm text-dim">
-            Zgłoszenie zobaczy tylko obsługa kitly. Użyjemy go wyłącznie do odpowiedzi.
+            Zgłoszenie zobaczy tylko obsługa briefkit. Użyjemy go wyłącznie do odpowiedzi.
           </p>
         </form>
       )}

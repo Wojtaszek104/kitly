@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthShell } from "@/components/auth/auth-shell";
 
-export const metadata: Metadata = { title: "Zaloguj się – kitly" };
+export const metadata: Metadata = { title: "Zaloguj się – briefkit" };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (

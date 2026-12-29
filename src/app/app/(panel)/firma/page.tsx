@@ -4,7 +4,7 @@ import { requireCompany } from "@/lib/session";
 import { CompanyDetailsForm } from "./details-form";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Dane firmy – kitly" };
+export const metadata: Metadata = { title: "Dane firmy – briefkit" };
 
 export default async function CompanyPage() {
   const { user, company } = await requireCompany();

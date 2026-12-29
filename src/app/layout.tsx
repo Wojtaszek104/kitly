@@ -4,7 +4,7 @@ import { ThemeKeeper } from "@/components/theme/theme-keeper";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "kitly – media kit i oferta dla twórców",
+  title: "briefkit – media kit i oferta dla twórców",
   description: "Policz stawkę za współpracę i wyślij marce jeden link: statystyki, oferta z cenami i portfolio.",
 };
 
