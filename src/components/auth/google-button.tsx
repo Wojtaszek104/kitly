@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import type { AccountType } from "@/components/auth/account-type-picker";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { authError } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/client";
+
+/** Jeden przycisk do logowania i rejestracji: przy pierwszym wejściu Supabase sam zakłada konto. */
+export function GoogleButton({ nick, account }: { nick?: string; account?: AccountType }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function go() {
+    setBusy(true);
+    setError("");
+    const back = new URL("/auth/callback", window.location.origin);
+    if (nick) back.searchParams.set("nick", nick);
+    if (account === "company") back.searchParams.set("typ", "firma");
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: back.toString() },
+    });
+    if (error) {
+      console.error("[auth]", error);
+      setError(authError(error.code));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Button variant="plain" onClick={go} disabled={busy}>
+        Kontynuuj z Google
+      </Button>
+      <Alert>{error}</Alert>
+      <p className="flex items-center gap-3 text-sm text-dim before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        albo e-mailem
+      </p>
+    </div>
+  );
+}
