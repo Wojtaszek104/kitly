@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Calculator } from "@/components/calculator/calculator";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { RATE_SOURCES, SOURCES_CHECKED } from "@/lib/rates";
 
 export const metadata: Metadata = {
   title: "Kalkulator stawek dla twórców – kitly",
@@ -47,79 +46,43 @@ export default function CalculatorPage() {
           </p>
         </div>
 
-        <Calculator />
-
-        <section className="mt-24">
-          <h2 className="font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-5xl">
-            Jak marki płacą twórcom
-          </h2>
-          <div className="mt-8">
-            <table className="w-full text-left max-md:block">
-              <thead className="border-b-2 border-ink text-sm max-md:sr-only">
-                <tr>
-                  <th className="py-3 pr-6">Model</th>
-                  <th className="py-3 pr-6">Na czym polega</th>
-                  <th className="py-3 pr-6">Kto ryzykuje</th>
-                  <th className="py-3">Kiedy ma sens dla Ciebie</th>
-                </tr>
-              </thead>
-              <tbody className="max-md:block max-md:border-t-2 max-md:border-ink">
-                {MODELS.map(([name, how, risk, when]) => (
-                  <tr
-                    key={name}
-                    className="border-b border-line align-top max-md:flex max-md:flex-col max-md:gap-1 max-md:py-4"
-                  >
-                    <th scope="row" className="text-lg font-bold whitespace-nowrap md:py-4 md:pr-6">
-                      {name}
-                    </th>
-                    <td className="md:py-4 md:pr-6">{how}</td>
-                    <td className="font-semibold whitespace-nowrap md:py-4 md:pr-6">
-                      <span className="md:hidden">Ryzykuje: </span>
-                      {risk}
-                    </td>
-                    <td className="text-ink-soft md:py-4">{when}</td>
+        <Calculator>
+          <section className="mt-24">
+            <h2 className="font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-5xl">
+              Jak marki płacą twórcom
+            </h2>
+            <div className="mt-8">
+              <table className="w-full text-left max-md:block">
+                <thead className="border-b-2 border-ink text-sm max-md:sr-only">
+                  <tr>
+                    <th className="py-3 pr-6">Model</th>
+                    <th className="py-3 pr-6">Na czym polega</th>
+                    <th className="py-3 pr-6">Kto ryzykuje</th>
+                    <th className="py-3">Kiedy ma sens dla Ciebie</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="mt-20 grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <h2 className="font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-5xl">
-            Skąd te liczby
-          </h2>
-          <div className="flex flex-col gap-5 text-lg">
-            <p>
-              Liczymy cenę na dwa sposoby, z wyświetleń i z wielkości konta, i bierzemy średnią. Jeśli wychodzi mniej
-              niż koszt Twojej pracy, pokazujemy koszt pracy.
-            </p>
-            <p>
-              Średnie rynkowe za 1000 wyświetleń obejmują też wyświetlenia dokupione przez marki. Za same niekupione
-              Influ360 podaje średnio 148 zł na Instagramie i 156 zł na TikToku. Dlatego przy dobrych, własnych
-              zasięgach możesz negocjować powyżej naszych widełek.
-            </p>
-            <ul className="border-t border-line text-base">
-              {RATE_SOURCES.map((s) => (
-                <li key={s.url} className="border-b border-line py-3">
-                  <span className="block">{s.what}</span>
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-link hover:underline"
-                  >
-                    {s.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="text-base text-dim">
-              Stan na {SOURCES_CHECKED}. To szacunki portali i agencji, nie ceny z umów. Domyślny czas pracy i 50 zł za
-              godzinę to nasze założenie, zmień je na swoje.
-            </p>
-          </div>
-        </section>
+                </thead>
+                <tbody className="max-md:block max-md:border-t-2 max-md:border-ink">
+                  {MODELS.map(([name, how, risk, when]) => (
+                    <tr
+                      key={name}
+                      className="border-b border-line align-top max-md:flex max-md:flex-col max-md:gap-1 max-md:py-4"
+                    >
+                      <th scope="row" className="text-lg font-bold whitespace-nowrap md:py-4 md:pr-6">
+                        {name}
+                      </th>
+                      <td className="md:py-4 md:pr-6">{how}</td>
+                      <td className="font-semibold whitespace-nowrap md:py-4 md:pr-6">
+                        <span className="md:hidden">Ryzykuje: </span>
+                        {risk}
+                      </td>
+                      <td className="text-ink-soft md:py-4">{when}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </Calculator>
       </main>
       <SiteFooter />
     </>

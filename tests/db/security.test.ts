@@ -5,7 +5,7 @@ import { useDatabase } from "./helpers";
 // Jeśli któryś upadnie po dodaniu migracji, najpewniej brakuje RLS albo revoke.
 
 /** Jedyne funkcje, które może wywołać ktoś bez konta. Dopisuj tu tylko świadomie. */
-const PUBLIC_FUNCTIONS = ["increment_view", "send_message"];
+const PUBLIC_FUNCTIONS = ["increment_view", "request_quote", "send_message"];
 
 describe("zabezpieczenia całej bazy", () => {
   const db = useDatabase();
@@ -30,7 +30,7 @@ describe("zabezpieczenia całej bazy", () => {
     expect(rows).toEqual([]);
   });
 
-  it.each(["messages", "staff", "companies", "collaborations", "account_views", "billing"])(
+  it.each(["messages", "staff", "companies", "collaborations", "account_views", "billing", "quote_requests"])(
     "gość nie odczyta tabeli %s",
     async (table) => {
       await expect(db.as(null, (c) => c.rows(`select * from ${table}`))).rejects.toThrow("permission denied");

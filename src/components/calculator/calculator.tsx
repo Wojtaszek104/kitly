@@ -12,21 +12,27 @@ import {
   EXCLUSIVITY,
   FORMATS,
   FROM_ACCOUNT,
+  isUnusual,
+  MAX_FOLLOWERS,
   perViewPayout,
+  PLATFORM_LABELS,
   quote,
+  RATE_SOURCES,
   RIGHTS,
+  SOURCES_CHECKED,
   type FormatId,
   type Quote,
   type QuoteInput,
+  type RatePlatform,
 } from "@/lib/rates";
 import { NumberField } from "./number-field";
+import { QuoteRequest } from "./quote-request";
 
 const pl = new Intl.NumberFormat("pl-PL", { useGrouping: "always" });
 const grosze = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 });
 const zl = (n: number) => `${pl.format(n)} zł`;
 const range = (a: number, b: number) => (a === b ? zl(a) : `${pl.format(a)}–${zl(b)}`);
 
-type Items = Record<FormatId, { count: number; views: number | null }>;
 type Rights = QuoteInput["rights"];
 type Exclusivity = QuoteInput["exclusivity"];
 
@@ -42,14 +48,17 @@ function Step({ title, hint, children }: { title: string; hint?: string; childre
   );
 }
 
-export function Calculator() {
-  const [items, setItems] = useState<Items>({
+type Views = Record<FormatId, { count: number; views: number | null }>;
+
+/** `children` to część strony między kalkulatorem a formularzem. Formularz jest tu, bo dołącza dane z kalkulatora. */
+export function Calculator({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<Views>({
     ig: { count: 1, views: 6000 },
-    tt: { count: 0, views: 6000 },
-    yt: { count: 0, views: 3000 },
-    st: { count: 0, views: 1000 },
+    tt: { count: 0, views: null },
+    yt: { count: 0, views: null },
+    st: { count: 0, views: null },
   });
-  const [followers, setFollowers] = useState<number | null>(8000);
+  const [followers, setFollowers] = useState<Record<RatePlatform, number | null>>({ ig: 8000, tt: null, yt: null });
   const [engagement, setEngagement] = useState<number | null>(null);
   /** null = czas liczymy sami z liczby publikacji, dopóki ktoś nie wpisze własnego. */
   const [hours, setHours] = useState<number | null>(null);
@@ -63,151 +72,223 @@ export function Calculator() {
   const [cap, setCap] = useState<number | null>(null);
 
   const chosen = FORMATS.filter((f) => items[f.id].count > 0);
-  const defaultHours = chosen.reduce((sum, f) => sum + f.hours * items[f.id].count, 0);
-  const result = quote({
-    items: chosen.map((f) => ({ format: f.id, count: items[f.id].count, views: items[f.id].views ?? 0 })),
-    followers: followers ?? 0,
-    engagement,
-    hours: hours ?? defaultHours,
-    hourly: hourly ?? 0,
-    costs: costs ?? 0,
-    rights,
-    exclusivity,
-    fromAccount,
-  });
-  const ready = chosen.length > 0 && result.point > 0;
-  const patch = (id: FormatId, next: Partial<Items[FormatId]>) =>
-    setItems((prev) => ({ ...prev, [id]: { ...prev[id], ...next } }));
+  const platforms = [...new Set(chosen.map((f) => f.platform))];
+  const hoursOf = (list: typeof chosen) => list.reduce((sum, f) => sum + f.hours * items[f.id].count, 0);
+  const defaultHours = hoursOf(chosen);
+  const price = (list: typeof chosen) => {
+    // Gdy liczymy tylko część zlecenia, przypada na nią taka sama część pracy.
+    const share = defaultHours > 0 ? hoursOf(list) / defaultHours : 0;
+    return quote({
+      items: list.map((f) => ({
+        format: f.id,
+        count: items[f.id].count,
+        views: items[f.id].views ?? 0,
+        followers: followers[f.platform] ?? 0,
+      })),
+      engagement,
+      hours: (hours ?? defaultHours) * share,
+      hourly: hourly ?? 0,
+      costs: (costs ?? 0) * share,
+      rights,
+      exclusivity,
+      fromAccount,
+    });
+  };
 
+  const missing = [
+    ...chosen.filter((f) => !items[f.id].views).map((f) => `wyświetlenia: ${f.label}`),
+    ...platforms.filter((p) => !followers[p]).map((p) => `obserwujący: ${PLATFORM_LABELS[p]}`),
+  ];
+  const tooBig = platforms.some((p) => (followers[p] ?? 0) > MAX_FOLLOWERS);
+  const state = chosen.length === 0 ? "empty" : tooBig ? "individual" : missing.length > 0 ? "missing" : "ready";
+  const result = price(chosen);
+  const unusual = chosen.some((f) =>
+    isUnusual({ format: f.id, views: items[f.id].views ?? 0, followers: followers[f.platform] }),
+  );
+  // Od wyświetleń rozlicza się filmy, więc porównanie pomija stories.
+  const films = chosen.filter((f) => f.id !== "st");
+  const filmsQuote = price(films);
+
+  const patch = (id: FormatId, next: Partial<Views[FormatId]>) =>
+    setItems((prev) => ({ ...prev, [id]: { ...prev[id], ...next } }));
   const summary = chosen.map((f) => `${items[f.id].count} × ${f.label}`).join(", ");
+  const details = [
+    ...chosen.map((f) => `${items[f.id].count} × ${f.label}, wyświetlenia: ${items[f.id].views ?? "brak"}`),
+    ...platforms.map((p) => `${PLATFORM_LABELS[p]}, obserwujący: ${followers[p] ?? "brak"}`),
+    ...(engagement === null ? [] : [`Zaangażowanie: ${engagement}%`]),
+    `Praca: ${hours ?? defaultHours} godz. po ${hourly ?? 0} zł, koszty ${costs ?? 0} zł`,
+    ...result.extras.map((e) => `${e.label}: +${e.percent}%`),
+    state === "ready" ? `Kalkulator: ${result.point} zł (${result.low}–${result.high} zł)` : "Kalkulator: bez wyceny",
+  ].join("\n");
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
-      <div className="flex min-w-0 flex-col gap-12">
-        <Step title="Co zamawia marka" hint="Dodaj wszystko, co ma się znaleźć w jednej współpracy.">
-          <ul className="flex flex-col gap-3">
-            {FORMATS.map((f) => (
-              <FormatRow
-                key={f.id}
-                label={f.label}
-                unit={f.unit}
-                {...items[f.id]}
-                onChange={(next) => patch(f.id, next)}
+    <>
+      <div className="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="flex min-w-0 flex-col gap-12">
+          <Step title="Co zamawia marka" hint="Dodaj wszystko, co ma się znaleźć w jednej współpracy.">
+            <ul className="flex flex-col gap-3">
+              {FORMATS.map((f) => (
+                <FormatRow
+                  key={f.id}
+                  label={f.label}
+                  unit={f.unit}
+                  {...items[f.id]}
+                  onChange={(next) => patch(f.id, next)}
+                />
+              ))}
+            </ul>
+          </Step>
+
+          <Step title="Twoje konto" hint="Tylko platformy, na których publikujesz to zlecenie.">
+            <div className="grid gap-5 sm:grid-cols-2">
+              {platforms.map((p) => (
+                <NumberField
+                  key={p}
+                  label={`Obserwujący: ${PLATFORM_LABELS[p]}`}
+                  value={followers[p]}
+                  onChange={(n) => setFollowers((prev) => ({ ...prev, [p]: n }))}
+                  max={500_000_000}
+                  placeholder="8 000"
+                  hint={
+                    (followers[p] ?? 0) > MAX_FOLLOWERS ? "Konta powyżej 250 tys. wyceniamy indywidualnie." : undefined
+                  }
+                />
+              ))}
+              <NumberField
+                label="Zaangażowanie w % (opcjonalnie)"
+                value={engagement}
+                onChange={setEngagement}
+                max={100}
+                decimal
+                placeholder="4,8"
+                hint="Polubienia, komentarze, zapisy i udostępnienia przez liczbę wyświetleń."
               />
-            ))}
-          </ul>
-        </Step>
-
-        <Step title="Twoje konto" hint="Wpisz dane z platformy, na której publikujesz to zlecenie.">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <NumberField
-              label="Obserwujący"
-              value={followers}
-              onChange={setFollowers}
-              max={100_000_000}
-              placeholder="8 000"
-              hint="Dane o cenach mamy dla kont od 1 do 50 tys."
-            />
-            <NumberField
-              label="Zaangażowanie w % (opcjonalnie)"
-              value={engagement}
-              onChange={setEngagement}
-              max={100}
-              decimal
-              placeholder="4,8"
-              hint="Polubienia, komentarze, zapisy i udostępnienia przez liczbę wyświetleń."
-            />
-          </div>
-        </Step>
-
-        <Step title="Twoja praca" hint="Poniżej tej kwoty dopłacasz do zlecenia, nawet jeśli wyświetleń jest mało.">
-          <div className="grid gap-5 sm:grid-cols-3">
-            <NumberField
-              label="Godziny"
-              value={hours ?? defaultHours}
-              onChange={setHours}
-              max={1000}
-              decimal
-              hint="Pomysł, nagranie, montaż, poprawki."
-            />
-            <NumberField label="Stawka za godzinę, zł" value={hourly} onChange={setHourly} max={10_000} />
-            <NumberField
-              label="Koszty, zł"
-              value={costs}
-              onChange={setCosts}
-              max={1_000_000}
-              hint="Dojazd, rekwizyty, wynajem."
-            />
-          </div>
-        </Step>
-
-        <Step
-          title="Czego jeszcze chce marka"
-          hint="To osobne pozycje. Marki często pytają o nie dopiero po ustaleniu ceny."
-        >
-          <Choice
-            label="Użyje materiału w swoich reklamach"
-            value={rights}
-            options={RIGHTS.map((r) => [r.id, r.label])}
-            onChange={setRights}
-          />
-          <Choice
-            label="Nie możesz w tym czasie reklamować konkurencji"
-            value={exclusivity}
-            options={EXCLUSIVITY.map((r) => [r.id, r.label])}
-            onChange={setExclusivity}
-          />
-          <Toggle
-            label={`Puści reklamę z Twojego konta (miesiąc, +${FROM_ACCOUNT * 100}%)`}
-            value={fromAccount}
-            onChange={setFromAccount}
-          />
-        </Step>
-
-        <Step title="Masz ofertę „od wyświetleń”?" hint="Sprawdź, czy opłaca się bardziej niż stała cena.">
-          <Toggle label="Porównaj ze stawką za wyświetlenie" value={perView} onChange={setPerView} />
-          {perView && (
-            <div className="part-in flex flex-col gap-6">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <NumberField
-                  label="Grosze za wyświetlenie"
-                  value={rate}
-                  onChange={setRate}
-                  max={1000}
-                  decimal
-                  placeholder="5"
-                />
-                <NumberField
-                  label="Najwyższa wypłata, zł (opcjonalnie)"
-                  value={cap}
-                  onChange={setCap}
-                  max={10_000_000}
-                  placeholder="bez limitu"
-                  hint="Szukaj w regulaminie słów „limit” albo „cap”."
-                />
-              </div>
-              {ready && result.views > 0 && (rate ?? 0) > 0 && (
-                <PerViewComparison price={result.point} views={result.views} rate={rate!} cap={cap ?? 0} />
-              )}
             </div>
-          )}
-        </Step>
-      </div>
+          </Step>
 
-      <div className="lg:sticky lg:top-24 lg:h-fit">
-        <Result result={result} ready={ready} summary={summary} />
-      </div>
+          <Step title="Twoja praca" hint="Poniżej tej kwoty dopłacasz do zlecenia, nawet jeśli wyświetleń jest mało.">
+            <div className="grid gap-5 sm:grid-cols-3">
+              <NumberField
+                label="Godziny"
+                value={hours ?? defaultHours}
+                onChange={setHours}
+                max={1000}
+                decimal
+                hint="Pomysł, nagranie, montaż, poprawki."
+              />
+              <NumberField label="Stawka za godzinę, zł" value={hourly} onChange={setHourly} max={10_000} />
+              <NumberField
+                label="Koszty, zł"
+                value={costs}
+                onChange={setCosts}
+                max={1_000_000}
+                hint="Dojazd, rekwizyty, wynajem."
+              />
+            </div>
+          </Step>
 
-      {ready && (
-        <p
-          aria-hidden="true"
-          className="fixed inset-x-0 bottom-0 z-10 flex min-h-16 items-center justify-between gap-4 border-t border-line bg-surface px-5 pb-[env(safe-area-inset-bottom)] lg:hidden"
-        >
-          <span className="font-semibold">Zaproponuj</span>
-          <PriceTag className="text-xl">{zl(result.point)}</PriceTag>
-        </p>
-      )}
-    </div>
+          <Step
+            title="Czego jeszcze chce marka"
+            hint="To osobne pozycje. Marki często pytają o nie dopiero po ustaleniu ceny."
+          >
+            <Choice
+              label="Użyje materiału w swoich reklamach"
+              value={rights}
+              options={RIGHTS.map((r) => [r.id, r.label])}
+              onChange={setRights}
+            />
+            <Choice
+              label="Nie możesz w tym czasie reklamować konkurencji"
+              value={exclusivity}
+              options={EXCLUSIVITY.map((r) => [r.id, r.label])}
+              onChange={setExclusivity}
+            />
+            <Toggle
+              label={`Puści reklamę z Twojego konta (miesiąc, +${FROM_ACCOUNT * 100}%)`}
+              value={fromAccount}
+              onChange={setFromAccount}
+            />
+          </Step>
+
+          <Step title="Masz ofertę „od wyświetleń”?" hint="Sprawdź, czy opłaca się bardziej niż stała cena za filmy.">
+            <Toggle label="Porównaj ze stawką za wyświetlenie" value={perView} onChange={setPerView} />
+            {perView && (
+              <div className="part-in flex flex-col gap-6">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <NumberField
+                    label="Grosze za wyświetlenie"
+                    value={rate}
+                    onChange={setRate}
+                    max={1000}
+                    decimal
+                    placeholder="5"
+                  />
+                  <NumberField
+                    label="Najwyższa wypłata za całość, zł"
+                    value={cap}
+                    onChange={setCap}
+                    max={10_000_000}
+                    placeholder="bez limitu"
+                    hint="Szukaj w regulaminie słów „limit” albo „cap”."
+                  />
+                </div>
+                {state === "ready" && films.length > 0 && (rate ?? 0) > 0 && (
+                  <PerViewComparison price={filmsQuote.point} views={filmsQuote.views} rate={rate!} cap={cap ?? 0} />
+                )}
+              </div>
+            )}
+          </Step>
+
+          <details className="group border-t-2 border-ink pt-5">
+            <summary className="flex min-h-11 cursor-pointer items-center font-bold text-link hover:underline">
+              Jak liczymy i skąd mamy dane
+            </summary>
+            <div className="mt-3 flex flex-col gap-4 text-ink-soft">
+              <p>
+                Szacujemy cenę dwa razy: z wyświetleń i z wielkości konta. Wynik leży pomiędzy (średnia geometryczna).
+                Zaangażowanie przesuwa cenę w widełkach, a koszt Twojej pracy wyznacza minimum. Dopłaty liczymy od ceny
+                publikacji.
+              </p>
+              <ul>
+                {RATE_SOURCES.map((s) => (
+                  <li key={s.url} className="border-t border-line py-2.5">
+                    <span className="block">{s.what}</span>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-link hover:underline"
+                    >
+                      {s.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                Stan na {SOURCES_CHECKED}. To szacunki portali i agencji, nie ceny z umów. Wielkość pakietu stories,
+                czas pracy i 50 zł za godzinę to nasze założenia.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <div className="lg:sticky lg:top-24 lg:h-fit">
+          <Result result={result} state={state} missing={missing} unusual={unusual} summary={summary} />
+        </div>
+
+        {state === "ready" && (
+          <p
+            aria-hidden="true"
+            className="fixed inset-x-0 bottom-0 z-10 flex min-h-16 items-center justify-between gap-4 border-t border-line bg-surface px-5 pb-[env(safe-area-inset-bottom)] lg:hidden"
+          >
+            <span className="font-semibold">Zaproponuj</span>
+            <PriceTag className="text-xl">{zl(result.point)}</PriceTag>
+          </p>
+        )}
+      </div>
+      {children}
+      <QuoteRequest estimate={details} />
+    </>
   );
 }
 
@@ -272,12 +353,49 @@ function FormatRow({
   );
 }
 
-function Result({ result: r, ready, summary }: { result: Quote; ready: boolean; summary: string }) {
+type State = "empty" | "missing" | "individual" | "ready";
+
+function Result({
+  result: r,
+  state,
+  missing,
+  unusual,
+  summary,
+}: {
+  result: Quote;
+  state: State;
+  missing: string[];
+  unusual: boolean;
+  summary: string;
+}) {
   const [copied, setCopied] = useState(false);
-  if (!ready) {
+  if (state === "individual") {
     return (
-      <div className="rounded-3xl bg-lilac p-6 sm:p-8">
-        <p className="text-lg font-bold">Dodaj przynajmniej jedną publikację i jej wyświetlenia, a policzymy stawkę.</p>
+      <div className="flex flex-col items-start gap-4 rounded-3xl bg-lilac p-6 sm:p-8" aria-live="polite">
+        <p className="font-display text-3xl leading-tight font-extrabold tracking-tight">Tu nie zgadujemy</p>
+        <p>
+          Dla kont powyżej 250 tys. obserwujących publiczne dane są zbyt rozbieżne, żeby podać uczciwą kwotę. Wyślij nam
+          dane, a wycenimy współpracę ręcznie.
+        </p>
+        <ButtonLink href="#wycena">Poproś o wycenę</ButtonLink>
+      </div>
+    );
+  }
+  if (state !== "ready") {
+    return (
+      <div className="rounded-3xl bg-lilac p-6 sm:p-8" aria-live="polite">
+        <p className="text-lg font-bold">
+          {state === "empty"
+            ? "Dodaj przynajmniej jedną publikację, a policzymy stawkę."
+            : "Uzupełnij, żeby zobaczyć stawkę:"}
+        </p>
+        {state === "missing" && (
+          <ul className="mt-2 list-disc pl-5">
+            {missing.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        )}
       </div>
     );
   }
@@ -313,6 +431,16 @@ function Result({ result: r, ready, summary }: { result: Quote; ready: boolean; 
       {r.workDecides && (
         <p className="rounded-2xl bg-surface px-4 py-3 text-sm font-semibold">
           Cenę wyznacza tu Twoja praca ({zl(r.work)}), bo za same wyświetlenia rynek zapłaciłby mniej.
+        </p>
+      )}
+
+      {unusual && (
+        <p className="rounded-2xl bg-surface px-4 py-3 text-sm font-semibold">
+          Wyświetlenia mocno odbiegają od wielkości konta, więc ta kwota jest mniej pewna. Sprawdź dane albo{" "}
+          <a href="#wycena" className="text-link-deep underline">
+            poproś o wycenę
+          </a>
+          .
         </p>
       )}
 

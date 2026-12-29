@@ -1,58 +1,95 @@
 // Wycena publikacji. Każda liczba ma źródło opisane w RATE_SOURCES i pokazane na stronie /kalkulator.
 // Najważniejsze ograniczenie: to szacunki portali i agencji, a nie ceny z umów. Do kalibracji na cenach z ofert w kitly.
+//
+// Zasady, których pilnują testy w rates.test.ts:
+//  1. Więcej obserwujących albo wyświetleń nigdy nie obniża ceny.
+//  2. Nie ma progów: minimalna zmiana danych daje minimalną zmianę ceny.
+//  3. Tam, gdzie źródła nie podają cen (konta powyżej MAX_FOLLOWERS), nie zgadujemy.
 
-type Point = [followers: number, price: number];
+type Point = readonly [followers: number, price: number];
+
+/** Źródło nie podaje górnej granicy dla większych kont, więc wyceniamy je ręcznie. */
+export const MAX_FOLLOWERS = 250_000;
+
+export const PLATFORM_LABELS = { ig: "Instagram", tt: "TikTok", yt: "YouTube" } as const;
+export type RatePlatform = keyof typeof PLATFORM_LABELS;
 
 /**
  * cpm: ile kosztuje 1000 wyświetleń (KC Mobile, 2026).
- * bySize: typowa cena w zależności od wielkości konta. Punkty leżą na granicach przedziałów z influencerzy.pl,
- * a pomiędzy nimi cena rośnie płynnie, żeby 10 001. obserwujący nie podwajał stawki.
+ * bySize: typowa cena według wielkości konta. Punkty leżą na granicach przedziałów ze źródła, a gdy przedziały się
+ * nie stykają (nano kończy się na 600 zł, mikro zaczyna od 800 zł), bierzemy środek (700 zł).
+ * plays: ile razy liczą się podane wyświetlenia. W pakiecie 3 stories ktoś podaje wyświetlenia jednej relacji.
  */
 export const FORMATS = [
   {
     id: "ig",
+    platform: "ig",
     label: "Rolka na Instagramie",
     unit: "rolki",
     hours: 4,
+    plays: 1,
     cpm: [30, 80],
     bySize: [
       [1_000, 250],
       [10_000, 700],
-      [50_000, 2_200],
+      [50_000, 2_350],
+      [250_000, 8_250],
     ],
   },
   {
     id: "tt",
+    platform: "tt",
     label: "Film na TikToku",
     unit: "filmu",
     hours: 3,
+    plays: 1,
     cpm: [15, 50],
     bySize: [
       [1_000, 300],
       [10_000, 800],
-      [50_000, 2_500],
+      [50_000, 2_750],
+      [250_000, 9_500],
     ],
   },
   {
     id: "yt",
-    label: "Film lub wstawka na YouTube",
+    platform: "yt",
+    label: "Wstawka w filmie na YouTube",
     unit: "filmu",
-    hours: 8,
+    hours: 5,
+    plays: 1,
     cpm: [50, 120],
     bySize: [
       [1_000, 500],
       [10_000, 1_350],
-      [50_000, 4_500],
+      [50_000, 4_750],
+      [250_000, 16_500],
     ],
   },
-  { id: "st", label: "Stories (jedna relacja)", unit: "jednej relacji", hours: 0.5, cpm: [30, 80], bySize: null },
+  {
+    id: "st",
+    platform: "ig",
+    label: "Pakiet 3 stories",
+    unit: "jednej relacji",
+    hours: 1.5,
+    plays: 3,
+    cpm: [30, 80],
+    bySize: [
+      [1_000, 150],
+      [10_000, 800],
+      [50_000, 1_500],
+      [200_000, 6_000],
+    ],
+  },
 ] as const satisfies {
   id: string;
+  platform: RatePlatform;
   label: string;
   unit: string;
   hours: number;
-  cpm: [number, number];
-  bySize: Point[] | null;
+  plays: number;
+  cpm: readonly [number, number];
+  bySize: readonly Point[];
 }[];
 
 export type FormatId = (typeof FORMATS)[number]["id"];
@@ -72,10 +109,11 @@ export const EXCLUSIVITY = [
 /** Reklama puszczana z konta twórcy, za każdy miesiąc. */
 export const FROM_ACCOUNT = 0.25;
 
+/** followers: null = nie podano, wtedy liczymy z samych wyświetleń (tak działa mały kalkulator na głównej). */
+export type QuoteItem = { format: FormatId; count: number; views: number; followers: number | null };
+
 export type QuoteInput = {
-  items: { format: FormatId; count: number; views: number }[];
-  /** 0 = nie podano. Wtedy wycena opiera się na samych wyświetleniach. */
-  followers: number;
+  items: QuoteItem[];
   /** Zaangażowanie w procentach, null = nie podano. */
   engagement: number | null;
   /** Koszt własnej pracy: poniżej tej kwoty twórca dopłaca do zlecenia. */
@@ -103,35 +141,47 @@ export type Quote = {
 
 const round10 = (n: number) => Math.round(n / 10) * 10;
 
-/** Cena według wielkości konta. Poza zakresem danych (poniżej 1 tys. i powyżej 50 tys.) nie zgadujemy. */
-export function priceBySize(points: readonly (readonly [number, number])[] | null, followers: number): number | null {
-  if (!points || followers < points[0][0] || followers > points[points.length - 1][0]) return null;
-  const i = Math.max(
-    points.findIndex(([f]) => followers <= f),
-    1,
-  );
+/** Cena według wielkości konta: prosta w skali logarytmicznej między punktami, a na końcach z tym samym nachyleniem. */
+export function priceBySize(points: readonly Point[], followers: number): number {
+  const found = points.findIndex(([f]) => followers <= f);
+  const i = Math.max(found === -1 ? points.length - 1 : found, 1);
   const [[f0, p0], [f1, p1]] = [points[i - 1], points[i]];
-  const t = Math.log(followers / f0) / Math.log(f1 / f0);
-  return p0 * (p1 / p0) ** t;
+  return p0 * (p1 / p0) ** (Math.log(followers / f0) / Math.log(f1 / f0));
 }
 
-/** Średnie zaangażowanie reklam w Polsce to 4,4% (Influ360), więc wyraźnie lepsze lub gorsze przesuwa cenę w widełkach. */
+/** Zakres ceny jednej publikacji, zanim sprawdzimy koszt pracy. */
+export function itemRange({ format, views, followers }: Omit<QuoteItem, "count">): [low: number, high: number] {
+  const f = FORMATS.find((x) => x.id === format)!;
+  const byViews = f.cpm.map((cpm) => ((views * f.plays) / 1000) * cpm);
+  if (followers === null) return [byViews[0], byViews[1]];
+  if (followers <= 0) return [0, 0];
+  const size = priceBySize(f.bySize, followers);
+  // Średnia geometryczna, a nie zwykła: gdy szacunki różnią się wielokrotnie, zwykła idzie prawie w całości za
+  // większym. Konto z 250 tys. obserwujących i 6 tys. wyświetleń dostałoby wtedy cenę za obserwujących, którzy
+  // nie oglądają.
+  return [Math.sqrt(byViews[0] * size * 0.75), Math.sqrt(byViews[1] * size * 1.25)];
+}
+
+/** Wyświetlenia mocno odbiegają od wielkości konta. Cena jest wtedy mniej pewna i warto to powiedzieć. */
+export function isUnusual({ format, views, followers }: Omit<QuoteItem, "count">) {
+  if (!followers || views <= 0) return false;
+  const ratio = views / followers;
+  return ratio > 10 || ratio < (format === "st" ? 0.01 : 0.05);
+}
+
+/** 4,4% to średnia reklam w Polsce (Influ360) i środek widełek. Pozycja zmienia się płynnie, od 10% do 90%. */
 const positionOf = (engagement: number | null) =>
-  engagement === null ? 0.5 : engagement < 2 ? 0.25 : engagement > 6 ? 0.75 : 0.5;
+  engagement === null ? 0.5 : Math.min(Math.max(engagement / 8.8, 0.1), 0.9);
 
 export function quote(input: QuoteInput): Quote {
   let low = 0;
   let high = 0;
   let views = 0;
-  for (const { format, count, views: each } of input.items) {
-    const f = FORMATS.find((x) => x.id === format)!;
-    let [a, b] = f.cpm.map((cpm) => (each / 1000) * cpm);
-    const size = priceBySize(f.bySize, input.followers);
-    // Dwa niezależne szacunki: z wyświetleń i z wielkości konta. Bierzemy ich średnią.
-    if (size !== null) [a, b] = [(a + size * 0.75) / 2, (b + size * 1.25) / 2];
-    low += a * count;
-    high += b * count;
-    views += each * count;
+  for (const item of input.items) {
+    const [a, b] = itemRange(item);
+    low += a * item.count;
+    high += b * item.count;
+    views += item.views * item.count * FORMATS.find((f) => f.id === item.format)!.plays;
   }
 
   const work = Math.round(input.hours * input.hourly + input.costs);
@@ -171,13 +221,16 @@ export function quote(input: QuoteInput): Quote {
 /** Prosta wycena jednej publikacji na stronie głównej. Liczy dokładnie tak samo jak pełny kalkulator. */
 export function estimateRate(format: FormatId, views: number) {
   const f = FORMATS.find((x) => x.id === format)!;
-  const { low, high } = quote({ ...EMPTY_INPUT, items: [{ format, count: 1, views }], hours: f.hours }).base;
+  const { low, high } = quote({
+    ...EMPTY_INPUT,
+    items: [{ format, count: 1, views, followers: null }],
+    hours: f.hours,
+  }).base;
   return { low, high };
 }
 
 export const EMPTY_INPUT: QuoteInput = {
   items: [],
-  followers: 0,
   engagement: null,
   hours: 0,
   hourly: 50,
@@ -216,12 +269,12 @@ export const RATE_SOURCES = [
     url: "https://mikroinfluencerzy.pl/influencer-marketing-cena",
   },
   {
-    what: "Ceny jednego materiału dla kont od 1 do 50 tys. obserwujących",
+    what: "Ceny rolki, TikToka i wstawki na YouTube dla kont od 1 do 250 tys. obserwujących",
     name: "influencerzy.pl",
     url: "https://influencerzy.pl/blog/ile-kosztuje-wspolpraca-z-influencerem",
   },
   {
-    what: "Dopłaty: prawa do treści 30–100%, wyłączność 20–50%",
+    what: "Ceny pakietu stories oraz dopłaty: prawa do treści 30–100%, wyłączność 20–50%",
     name: "influencing.pl",
     url: "https://influencing.pl/ile-kosztuje-wspolpraca-z-influencerem",
   },
@@ -231,7 +284,7 @@ export const RATE_SOURCES = [
     url: "https://influencermarketinghub.com/influencer-whitelisting-agreements-for-meta-tiktok-and-pinterest/",
   },
   {
-    what: "Średnie zaangażowanie reklam 4,4% i koszt 1000 niekupionych wyświetleń",
+    what: "Średnie zaangażowanie reklam: 4,4%",
     name: "Influ360, I półrocze 2026",
     url: "https://influ360.com/blog/influencer-marketing-h1-2026",
   },

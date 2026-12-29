@@ -7,6 +7,7 @@ import {
   parseItemCounts,
   parsePlatforms,
   portfolioSchema,
+  quoteRequestSchema,
 } from "./validation";
 
 const form = (values: Record<string, string>) => {
@@ -110,5 +111,23 @@ describe("formularz kontaktowy", () => {
     expect(contactSchema.safeParse(base).success).toBe(true);
     expect(contactSchema.safeParse({ ...base, email: "zly@adres" }).success).toBe(false);
     expect(contactSchema.safeParse({ ...base, body: "   Hej     " }).success).toBe(false);
+  });
+});
+
+describe("prośba o wycenę", () => {
+  const ok = {
+    name: "Ola",
+    email: " ola@example.com ",
+    url: "instagram.com/ola",
+    note: "Trzy rolki dla marki.",
+    estimate: "",
+  };
+
+  it("dopisuje https i przycina e-mail", () => {
+    expect(quoteRequestSchema.parse(ok)).toMatchObject({ url: "https://instagram.com/ola", email: "ola@example.com" });
+  });
+
+  it.each(["javascript:alert(1)", "@ola", "ftp://a.pl", ""])("odrzuca link „%s”", (url) => {
+    expect(quoteRequestSchema.safeParse({ ...ok, url }).success).toBe(false);
   });
 });
