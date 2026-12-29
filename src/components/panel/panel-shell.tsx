@@ -61,6 +61,9 @@ export function PanelShell({ nav, home, tag, user, switchTo, wide = false, child
             </ButtonLink>
           )}
           <ThemeToggle label className="w-full" />
+          <ButtonLink href="/nowe-haslo" variant="quiet" size="sm" className="justify-start! px-3!">
+            Zmień hasło
+          </ButtonLink>
           <form action={signOut}>
             <Button type="submit" variant="quiet" size="sm" className="w-full justify-start! px-3!">
               Wyloguj
@@ -75,6 +78,9 @@ export function PanelShell({ nav, home, tag, user, switchTo, wide = false, child
         )}
       >
         {children}
+        <ButtonLink href="/nowe-haslo" variant="quiet" size="sm" className="mt-10 -ml-4 lg:hidden">
+          Zmień hasło
+        </ButtonLink>
       </main>
     </div>
   );
