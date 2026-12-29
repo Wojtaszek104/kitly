@@ -21,7 +21,7 @@ export function HeroCalculator() {
     portfolio: [],
     accounts: [
       {
-        label: format === "tt" ? "TikTok" : "Instagram",
+        label: format === "tt" ? "TikTok" : format === "yt" ? "YouTube" : "Instagram",
         stats: [
           ["Obserwujący", "8,4 tys."],
           ["Wyświetlenia", compactNumber(views)],
@@ -94,10 +94,10 @@ export function HeroCalculator() {
             <div aria-live="polite">
               <p className="text-sm font-semibold">Wstępny szacunek</p>
               <p className="font-display text-4xl leading-tight font-extrabold tracking-tight tabular-nums sm:text-5xl">
-                {pl.format(rate.low)}–{pl.format(rate.high)} zł
+                {rate.low === rate.high ? pl.format(rate.low) : `${pl.format(rate.low)}–${pl.format(rate.high)}`} zł
               </p>
             </div>
-            <ButtonLink href="/rejestracja">Dodaj do oferty</ButtonLink>
+            <ButtonLink href="/kalkulator">Policz dokładniej</ButtonLink>
           </div>
         </div>
       </div>

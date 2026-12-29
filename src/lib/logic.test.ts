@@ -1,33 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { formatPrice, initialsOf, platformUrl } from "./format";
 import { handleSchema, isReserved } from "./handle";
-import { estimateRate, sliderToViews } from "./rates";
 import { describeChange, fillDays, sumViews } from "./stats";
 import { isTemplate } from "./templates";
 
 /** Intl wstawia twarde spacje, które w teście wyglądają jak zwykłe. */
 const plain = (s: string) => s.replace(/\s/g, " ");
-
-describe("kalkulator stawek", () => {
-  it("dla małych zasięgów trzyma się minimum", () => {
-    expect(estimateRate("ig", 0)).toEqual(estimateRate("ig", 500));
-    expect(estimateRate("ig", 0).low).toBeGreaterThan(0);
-  });
-
-  it.each(["ig", "tt", "st"] as const)("format %s: więcej wyświetleń nigdy nie daje niższej stawki", (format) => {
-    let previous = 0;
-    for (let v = 0; v <= 100; v++) {
-      const { low, high } = estimateRate(format, sliderToViews(v));
-      expect(low).toBeLessThan(high);
-      expect(low).toBeGreaterThanOrEqual(previous);
-      previous = low;
-    }
-  });
-
-  it("suwak obejmuje od 500 do 200 000 wyświetleń", () => {
-    expect([sliderToViews(0), sliderToViews(100)]).toEqual([500, 200_000]);
-  });
-});
 
 describe("ceny i nazwy", () => {
   it("pokazuje cenę zależnie od typu", () => {

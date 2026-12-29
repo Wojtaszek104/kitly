@@ -1,12 +1,13 @@
 "use client";
 
 import { Alert } from "@/components/ui/alert";
+import { Choice, Range, Toggle } from "@/components/ui/controls";
 import type { EditorAction } from "@/lib/builder/editor-state";
 import { FONTS, type Block, type PageTheme } from "@/lib/builder/schema";
 import { blockFill, blockText, fillCss, isReadable, PALETTES } from "@/lib/builder/theme";
 import { contrast } from "@/lib/color";
 import { cx } from "@/lib/cx";
-import { Choice, ColorInput, FieldControl, FillInput, Range, Swatch, Toggle } from "./controls";
+import { ColorInput, FieldControl, FillInput, Swatch } from "./controls";
 import { BLOCKS, type FieldDef } from "./fields";
 
 type Dispatch = (action: EditorAction) => void;
