@@ -3,3 +3,6 @@
 @import "../styles/base.css";
 @import "../styles/price-tag.css";
 @import "../styles/motion.css";
+
+/* Skille Claude to nie kod strony, a Tailwind brałby z nich klasy do CSS-a. */
+@source not "../../.claude";
