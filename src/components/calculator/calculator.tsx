@@ -7,6 +7,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Choice, Toggle } from "@/components/ui/controls";
 import { cx } from "@/lib/cx";
+import { signupHref, type CalculatorStart } from "@/lib/first-offer";
 import {
   breakEvenViews,
   EXCLUSIVITY,
@@ -50,15 +51,32 @@ function Step({ title, hint, children }: { title: string; hint?: string; childre
 
 type Views = Record<FormatId, { count: number; views: number | null }>;
 
-/** `children` to część strony między kalkulatorem a formularzem. Formularz jest tu, bo dołącza dane z kalkulatora. */
-export function Calculator({ children }: { children: React.ReactNode }) {
+const DEFAULT_START: CalculatorStart = { format: "ig", views: 6000 };
+
+/**
+ * `start` to wybór z małego kalkulatora na stronie głównej.
+ * `children` to część strony między kalkulatorem a formularzem. Formularz jest tu, bo dołącza dane z kalkulatora.
+ */
+export function Calculator({
+  start = DEFAULT_START,
+  children,
+}: {
+  start?: CalculatorStart;
+  children: React.ReactNode;
+}) {
   const [items, setItems] = useState<Views>({
-    ig: { count: 1, views: 6000 },
+    ig: { count: 0, views: null },
     tt: { count: 0, views: null },
     yt: { count: 0, views: null },
     st: { count: 0, views: null },
+    [start.format]: { count: 1, views: start.views },
   });
-  const [followers, setFollowers] = useState<Record<RatePlatform, number | null>>({ ig: 8000, tt: null, yt: null });
+  const [followers, setFollowers] = useState<Record<RatePlatform, number | null>>({
+    ig: null,
+    tt: null,
+    yt: null,
+    [FORMATS.find((f) => f.id === start.format)!.platform]: 8000,
+  });
   const [engagement, setEngagement] = useState<number | null>(null);
   /** null = czas liczymy sami z liczby publikacji, dopóki ktoś nie wpisze własnego. */
   const [hours, setHours] = useState<number | null>(null);
@@ -273,7 +291,17 @@ export function Calculator({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="lg:sticky lg:top-24 lg:h-fit">
-          <Result result={result} state={state} missing={missing} unusual={unusual} summary={summary} />
+          <Result
+            result={result}
+            state={state}
+            missing={missing}
+            unusual={unusual}
+            summary={summary}
+            signup={signupHref(
+              chosen.map((f) => ({ format: f.id, count: items[f.id].count })),
+              result.base.point,
+            )}
+          />
         </div>
 
         {state === "ready" && (
@@ -361,12 +389,14 @@ function Result({
   missing,
   unusual,
   summary,
+  signup,
 }: {
   result: Quote;
   state: State;
   missing: string[];
   unusual: boolean;
   summary: string;
+  signup: string;
 }) {
   const [copied, setCopied] = useState(false);
   if (state === "individual") {
@@ -445,7 +475,7 @@ function Result({
       )}
 
       <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/rejestracja">Dodaj do swojej oferty</ButtonLink>
+        <ButtonLink href={signup}>Dodaj do swojej oferty</ButtonLink>
         <Button
           variant="plain"
           aria-live="polite"
@@ -458,6 +488,11 @@ function Result({
           {copied ? "Skopiowano" : "Kopiuj wycenę"}
         </Button>
       </div>
+      {r.extras.length > 0 && (
+        <p className="text-sm font-semibold">
+          Do oferty trafi cena publikacji, czyli {zl(r.base.point)}. Dopłaty ustalisz z każdą marką osobno.
+        </p>
+      )}
       <p className="text-sm text-ink-soft">
         Kwota dla Ciebie przed podatkiem, bez VAT. To szacunek i punkt wyjścia do rozmowy, a nie cennik.
       </p>

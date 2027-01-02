@@ -22,6 +22,7 @@
     "@fontsource-variable/playfair-display": "^6.0.1",
     "@fontsource-variable/red-hat-display": "^6.0.0",
     "@fontsource-variable/unbounded": "^6.0.1",
+    "@marsidev/react-turnstile": "^1.8.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "class-variance-authority": "^0.7.1",

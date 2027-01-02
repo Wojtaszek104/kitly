@@ -221,12 +221,12 @@ export function quote(input: QuoteInput): Quote {
 /** Prosta wycena jednej publikacji na stronie głównej. Liczy dokładnie tak samo jak pełny kalkulator. */
 export function estimateRate(format: FormatId, views: number) {
   const f = FORMATS.find((x) => x.id === format)!;
-  const { low, high } = quote({
-    ...EMPTY_INPUT,
-    items: [{ format, count: 1, views, followers: null }],
-    hours: f.hours,
-  }).base;
-  return { low, high };
+  const item = { format, views, followers: null };
+  const { base, work } = quote({ ...EMPTY_INPUT, items: [{ ...item, count: 1 }], hours: f.hours });
+  const [marketLow, marketHigh] = itemRange(item);
+  /** Która część widełek to koszt pracy, a nie cena rynkowa. */
+  const floor: "all" | "low" | null = work >= marketHigh ? "all" : work > marketLow ? "low" : null;
+  return { low: base.low, high: base.high, hours: f.hours, hourly: EMPTY_INPUT.hourly, floor };
 }
 
 export const EMPTY_INPUT: QuoteInput = {

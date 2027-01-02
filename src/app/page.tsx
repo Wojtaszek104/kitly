@@ -52,7 +52,10 @@ const FAQ = [
     "Czy marka zobaczy mój adres e‑mail?",
     "Tylko ten, który podasz przy publikacji profilu. Może być inny niż adres do logowania.",
   ],
-  ["Jak się loguję?", "Podajesz e-mail i klikasz link, który wyślemy. Nie musisz pamiętać hasła."],
+  [
+    "Jak się loguję?",
+    "E-mailem i hasłem, które ustawiasz przy zakładaniu konta. Jeśli je zapomnisz, wyślemy Ci link do ustawienia nowego.",
+  ],
 ];
 
 const h2 = "font-display text-4xl leading-[1.02] font-extrabold tracking-[-0.03em] sm:text-6xl";
