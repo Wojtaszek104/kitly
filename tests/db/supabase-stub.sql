@@ -16,6 +16,9 @@ $$;
 create function auth.role() returns text language sql stable as $$
   select nullif(current_setting('request.jwt.claims', true), '')::json ->> 'role'
 $$;
+create function auth.jwt() returns jsonb language sql stable as $$
+  select nullif(current_setting('request.jwt.claims', true), '')::jsonb
+$$;
 grant usage on schema auth to anon, authenticated;
 
 create schema storage;
