@@ -1,0 +1,13 @@
+# Cotygodniowe aktualizacje bibliotek do dev. Pilne poprawki bezpieczeństwa (włączane w ustawieniach repo) trafiają od razu do main.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule: { interval: weekly }
+    groups:
+      drobne: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule: { interval: monthly }
