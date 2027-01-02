@@ -47,3 +47,9 @@ Nowa funkcja w bazie dostępna bez logowania musi trafić na listę w `tests/db/
 - `src/lib`: logika bez interfejsu.
 - `src/styles`: kolory, czcionka i ruch.
 - `supabase/migrations`: zmiany w bazie, po kolei.
+
+## Logowanie
+
+E-mail i hasło albo Google. Nowy adres trzeba potwierdzić linkiem z maila. Gdy rejestrację powtórzono przed potwierdzeniem, po kliknięciu trzeba jeszcze raz wpisać hasło, bo Supabase zostawia to z pierwszej próby. Oba maile używają szablonu `supabase/templates/logowanie.html`.
+
+Przycisk Google pokazuje się sam po włączeniu Google w Supabase (Authentication, Sign In / Providers). Może to potrwać kilka minut.
