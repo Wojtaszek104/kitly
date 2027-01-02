@@ -151,6 +151,12 @@ describe("mały kalkulator na stronie głównej", () => {
     }
   });
 
+  it("mówi, kiedy cenę wyznacza praca, a nie wyświetlenia", () => {
+    expect(estimateRate("ig", 1_000)).toMatchObject({ low: 200, high: 200, floor: "all" });
+    expect(estimateRate("ig", 6_200)).toMatchObject({ low: 200, high: 500, floor: "low" });
+    expect(estimateRate("ig", 20_000).floor).toBeNull();
+  });
+
   it("suwak obejmuje od 500 do 200 000 wyświetleń", () => {
     expect([sliderToViews(0), sliderToViews(100)]).toEqual([500, 200_000]);
   });
