@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CheckInbox } from "@/components/auth/check-inbox";
+import { useCaptcha } from "@/components/auth/use-captcha";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -10,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 
 /** Zapomniane hasło, a także pierwsze hasło dla kont założonych samym linkiem lub przez Google. */
 export function ResetForm({ children }: { children: React.ReactNode }) {
+  const { captcha, getToken } = useCaptcha("reset");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
@@ -20,7 +22,11 @@ export function ResetForm({ children }: { children: React.ReactNode }) {
     setError("");
     const { error } = await createClient().auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/haslo`, shouldCreateUser: false },
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/haslo`,
+        shouldCreateUser: false,
+        captchaToken: await getToken(),
+      },
     });
     // otp_disabled = nie ma takiego konta. Komunikat niżej obejmuje też ten przypadek.
     if (error && error.code !== "otp_disabled") {
@@ -56,6 +62,7 @@ export function ResetForm({ children }: { children: React.ReactNode }) {
             placeholder="ola@example.com"
           />
         </Field>
+        {captcha}
         <Alert>{error}</Alert>
         <Button type="submit" disabled={status === "sending"}>
           {status === "sending" ? "Wysyłam…" : "Wyślij link"}

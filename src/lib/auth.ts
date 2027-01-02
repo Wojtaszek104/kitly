@@ -31,6 +31,8 @@ const MESSAGES: Record<string, string> = {
   user_already_exists: "Na ten adres jest już konto. Zaloguj się albo ustaw nowe hasło.",
   weak_password: "To hasło jest zbyt łatwe do odgadnięcia. Wymyśl inne.",
   same_password: "To Twoje obecne hasło. Wpisz inne.",
+  captcha_failed:
+    "Nie udało się sprawdzić, czy jesteś człowiekiem. Odśwież stronę, a jeśli to nie pomoże, wyłącz na niej blokadę reklam.",
   user_banned: "To konto jest zablokowane. Napisz do nas, jeśli to pomyłka.",
 };
 const NEEDS_FRESH_LINK = [

@@ -5,6 +5,10 @@ updates:
     directory: /
     target-branch: dev
     schedule: { interval: weekly }
+    # Typy Node mają pasować do wersji na serwerze (22), a TypeScript 7 nie działa jeszcze z resztą narzędzi.
+    ignore:
+      - { dependency-name: "@types/node", update-types: ["version-update:semver-major"] }
+      - { dependency-name: typescript, update-types: ["version-update:semver-major"] }
     groups:
       drobne: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
