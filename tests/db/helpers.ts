@@ -36,13 +36,17 @@ export function useDatabase() {
     value: async (sql, params) => Object.values((await pg.query<Row>(sql, params)).rows[0] ?? {})[0] as never,
   };
 
-  /** Wykonuje zapytania tak, jak przyszłyby z przeglądarki danej osoby. Bez id: gość. */
-  async function as<T>(userId: string | null, run: (c: Client) => Promise<T>): Promise<T> {
+  /** Wykonuje zapytania tak, jak przyszłyby z przeglądarki danej osoby. Bez id: gość. Domyślnie po podaniu kodu z aplikacji (aal2). */
+  async function as<T>(
+    userId: string | null,
+    run: (c: Client) => Promise<T>,
+    aal: "aal1" | "aal2" = "aal2",
+  ): Promise<T> {
     const role = userId ? "authenticated" : "anon";
     await pg.exec("savepoint act");
     try {
       await pg.query("select set_config('request.jwt.claims', $1, true)", [
-        JSON.stringify({ sub: userId ?? "", role }),
+        JSON.stringify({ sub: userId ?? "", role, aal }),
       ]);
       await pg.exec(`set local role ${role}`);
       const result = await run(client);

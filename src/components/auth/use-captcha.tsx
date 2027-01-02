@@ -16,20 +16,25 @@ const WAIT_MS = 15_000;
 export function useCaptcha(action: "login" | "signup" | "reset") {
   const widget = useRef<TurnstileInstance>(null);
   const token = useRef<string>(undefined);
+  const used = useRef(false);
   const failed = useRef(false);
   const [visible, setVisible] = useState(false);
   const fail = () => void (failed.current = true);
 
   async function getToken() {
+    // Odświeżamy dopiero przy kolejnej próbie. Reset w trakcie wysyłania mógłby unieważnić kod, który jest w drodze.
+    if (used.current) {
+      used.current = false;
+      failed.current = false;
+      widget.current?.reset();
+    }
     // Interaktywnej captchy nie popędzamy: użytkownik musi zdążyć ją kliknąć.
     for (let waited = 0; !token.current && !failed.current && waited < WAIT_MS; waited += 100) {
       await new Promise((r) => setTimeout(r, 100));
     }
     const value = token.current;
-    if (value) {
-      token.current = undefined;
-      widget.current?.reset();
-    }
+    token.current = undefined;
+    used.current = value !== undefined;
     return value;
   }
 
@@ -51,6 +56,7 @@ export function useCaptcha(action: "login" | "signup" | "reset") {
       scriptOptions={{ onError: fail }}
       onSuccess={(value) => {
         token.current = value;
+        used.current = false;
         failed.current = false;
       }}
       onExpire={() => void (token.current = undefined)}
