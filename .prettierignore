@@ -5,5 +5,5 @@ next-env.d.ts
 AGENTS.md
 README.md
 supabase
-.claude/skills/impeccable
+.claude/skills/
 skills-lock.json
