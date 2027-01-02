@@ -47,7 +47,7 @@ export async function createProfile(_prev: StartState, formData: FormData): Prom
   }
 
   // Stawka policzona przed rejestracją. Profil już jest, więc błąd tutaj nie może zatrzymać zakładania konta.
-  const offer = parseFirstOffer(user.user_metadata?.offer, user.user_metadata?.offer_price);
+  const offer = parseFirstOffer(formData.get("offer"), formData.get("offerPrice"));
   if (offer) {
     const { error } = await supabase.rpc("save_offers", {
       p_items: [

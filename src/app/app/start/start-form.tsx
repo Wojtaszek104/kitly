@@ -1,13 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
+import { OfferNote } from "@/components/auth/offer-note";
+import type { FirstOffer } from "@/lib/first-offer";
 import { keepForm } from "@/lib/keep-form";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input, PrefixInput } from "@/components/ui/field";
 import { createProfile, type StartState } from "./actions";
 
-export function StartForm({ nick }: { nick: string }) {
+export function StartForm({ nick, offer }: { nick: string; offer?: FirstOffer }) {
   const [state, formAction, pending] = useActionState<StartState, FormData>(createProfile, {});
 
   return (
@@ -27,6 +29,13 @@ export function StartForm({ nick }: { nick: string }) {
           placeholder="ola.gotuje"
         />
       </Field>
+      {offer && (
+        <>
+          <OfferNote offer={offer} />
+          <input type="hidden" name="offer" value={offer.code} />
+          <input type="hidden" name="offerPrice" value={offer.price} />
+        </>
+      )}
       <Alert>{state.error}</Alert>
       <Button type="submit" disabled={pending}>
         {pending ? "Zapisuję…" : "Zajmij link"}

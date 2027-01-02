@@ -44,6 +44,12 @@ export function signupHref(items: Counts, price: number) {
   return `/rejestracja?oferta=${items.map((i) => `${i.count}${i.format}`).join(".")}&cena=${price}`;
 }
 
+/** Te same parametry co w `signupHref`, na powrót z Google. */
+export function setOfferParams(params: URLSearchParams, { code, price }: FirstOffer) {
+  params.set("oferta", code);
+  params.set("cena", String(price));
+}
+
 export type CalculatorStart = { format: FormatId; views: number };
 
 export function calculatorHref({ format, views }: CalculatorStart) {

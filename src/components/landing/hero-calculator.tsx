@@ -120,7 +120,7 @@ export function HeroCalculator() {
                   Policz dokładniej
                 </ButtonLink>
               </div>
-              <p className="text-sm text-ink-soft">Konto jest darmowe i bez hasła. Kwotę zmienisz w każdej chwili.</p>
+              <p className="text-sm text-ink-soft">Konto jest darmowe. Kwotę zmienisz w każdej chwili.</p>
             </div>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatorHref, parseCalculatorStart, parseFirstOffer, signupHref } from "./first-offer";
+import { calculatorHref, parseCalculatorStart, parseFirstOffer, setOfferParams, signupHref } from "./first-offer";
 import { FORMATS } from "./rates";
 import { offersSchema } from "./validation";
 
@@ -25,6 +25,19 @@ describe("stawka z kalkulatora w pierwszej ofercie", () => {
         850,
       )?.title,
     ).toBe("2 × Film na TikToku + Pakiet 3 stories");
+  });
+
+  it("wraca z Google bez zmian", () => {
+    const offer = roundTrip(
+      [
+        { format: "ig", count: 1 },
+        { format: "st", count: 3 },
+      ],
+      850,
+    )!;
+    const q = new URLSearchParams();
+    setOfferParams(q, offer);
+    expect(parseFirstOffer(q.get("oferta"), q.get("cena"))).toEqual(offer);
   });
 
   it("nawet największe zlecenie jest poprawnym pakietem", () => {
