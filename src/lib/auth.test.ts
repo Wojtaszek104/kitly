@@ -1,18 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { authError, failedReturn, passwordSchema, returnError } from "./auth";
+import { authError, failedReturn, newPasswordError, repeatedSignup, returnError } from "./auth";
 
-const ok = (v: string) => passwordSchema.safeParse(v).success;
-
-describe("hasło", () => {
-  it("wymaga 8 znaków i nie obcina spacji", () => {
-    expect(ok("1234567")).toBe(false);
-    expect(ok("12345678")).toBe(true);
-    expect(passwordSchema.parse(" haslo ze spacja ")).toBe(" haslo ze spacja ");
+describe("nowe hasło", () => {
+  const check = (v: string) => newPasswordError(v, v);
+  it("przyjmuje hasło spełniające zasady, także z polskimi literami", () => {
+    expect(check("Rower!77")).toBe("");
+    expect(check("Żółw żuje?")).toBe("");
+  });
+  it.each([
+    ["Rower!7", "8 znaków"],
+    ["rower!77", "duża litera"],
+    ["ROWER!77", "mała litera"],
+    ["Rower777", "znak specjalny"],
+    ["Rower 777", "znak specjalny"],
+  ])("odrzuca %s", (v, reason) => {
+    expect(check(v)).toContain(reason);
+  });
+  it("wymienia wszystko, czego brakuje, za jednym razem", () => {
+    expect(check("abc")).toMatch(/8 znaków.*duża litera.*znak specjalny/);
+  });
+  it("wymaga powtórzenia tego samego hasła", () => {
+    expect(newPasswordError("Rower!77", "Rower!78")).toBe("Hasła nie są takie same.");
+    expect(newPasswordError("Rower!77", "")).toBe("Hasła nie są takie same.");
   });
   it("liczy bajty, bo baza ucina hasło po 72", () => {
-    expect(ok("a".repeat(72))).toBe(true);
-    expect(ok("a".repeat(73))).toBe(false);
-    expect(ok("ż".repeat(37))).toBe(false);
+    expect(check("Aa!" + "a".repeat(69))).toBe("");
+    expect(check("Aa!" + "a".repeat(70))).toMatch(/za długie/);
+    expect(check("Aa!" + "ż".repeat(35))).toMatch(/za długie/);
   });
 });
 
@@ -40,5 +54,16 @@ describe("nieudany powrót", () => {
   });
   it("nigdy nie wyprowadza poza stronę logowania", () => {
     expect(go("error=x&next=https://zla.pl")).toBe("/login?error=google");
+  });
+});
+
+describe("powtórzona rejestracja", () => {
+  const created_at = "2026-12-29T20:00:00.000Z";
+  it("wykrywa mail wysłany później niż powstało konto", () => {
+    expect(repeatedSignup({ created_at, confirmation_sent_at: "2026-12-29T20:00:00.400Z" })).toBe(false);
+    expect(repeatedSignup({ created_at, confirmation_sent_at: "2026-12-29T20:02:00.000Z" })).toBe(true);
+  });
+  it("nie dotyczy kont z Google, które nie dostały maila", () => {
+    expect(repeatedSignup({ created_at })).toBe(false);
   });
 });

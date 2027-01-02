@@ -7,17 +7,20 @@ import { NewPasswordForm } from "./new-password-form";
 export const instant = false;
 export const metadata: Metadata = { title: "Ustaw hasło – briefkit" };
 
-export default async function NewPasswordPage() {
+export default async function NewPasswordPage({ searchParams }: PageProps<"/nowe-haslo">) {
+  const confirm = (await searchParams).potwierdz === "1";
   const { user } = await requireUser();
   return (
     <AuthShell>
       <div className="rise flex flex-col gap-7">
-        <AuthHeading title="Ustaw hasło">
-          Do konta <strong className="break-words">{user.email}</strong>. Następnym razem zalogujesz się nim bez
-          czekania na maila.
+        <AuthHeading title={confirm ? "Potwierdź hasło" : "Ustaw hasło"}>
+          Do konta <strong className="break-words">{user.email}</strong>.{" "}
+          {confirm
+            ? "Rejestracja była powtórzona, więc dla pewności wpisz hasło jeszcze raz."
+            : "Następnym razem zalogujesz się nim bez czekania na maila."}
         </AuthHeading>
-        <NewPasswordForm email={user.email ?? ""} />
-        <AuthSwitch href="/app" label="Pomiń na razie" />
+        <NewPasswordForm email={user.email ?? ""} confirm={confirm} />
+        {!confirm && <AuthSwitch href="/app" label="Pomiń na razie" />}
       </div>
     </AuthShell>
   );

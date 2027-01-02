@@ -8,5 +8,5 @@ export async function GET(request: Request) {
   const start = new URLSearchParams();
   if (nick.success) start.set("nick", nick.data);
   if (searchParams.get("typ") === "firma") start.set("typ", "firma");
-  return finishSignIn(request, start.size ? `/app/start?${start}` : "/app");
+  return finishSignIn(request, start.size ? `/app/start?${start}` : "/app", { signup: true });
 }

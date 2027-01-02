@@ -2,26 +2,28 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { PasswordField } from "@/components/auth/password-field";
+import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { authError, PASSWORD_MIN, passwordSchema } from "@/lib/auth";
+import { authError, newPasswordError } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 
-export function NewPasswordForm({ email }: { email: string }) {
+export function NewPasswordForm({ email, confirm }: { email: string; confirm: boolean }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [repeat, setRepeat] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = passwordSchema.safeParse(password);
-    if (!parsed.success) return setError(parsed.error.issues[0].message);
+    const problem = newPasswordError(password, repeat);
+    if (problem) return setError(problem);
     setBusy(true);
     setError("");
-    const { error } = await createClient().auth.updateUser({ password: parsed.data });
-    if (error) {
+    const { error } = await createClient().auth.updateUser({ password });
+    // Przy potwierdzaniu to samo hasło jest w porządku: zna je ta osoba, która właśnie je wpisała.
+    if (error && !(confirm && error.code === "same_password")) {
       console.error("[auth]", error);
       setError(authError(error.code, "Nie udało się zapisać hasła. Spróbuj ponownie."));
       setBusy(false);
@@ -34,13 +36,18 @@ export function NewPasswordForm({ email }: { email: string }) {
     <form onSubmit={submit} className="flex flex-col gap-4">
       {/* Dla menedżera haseł: bez tego zapisałby hasło bez adresu. */}
       <input type="email" name="email" autoComplete="username" value={email} readOnly hidden />
-      <PasswordField
-        label="Nowe hasło"
-        hint={`Min. ${PASSWORD_MIN} znaków. Najlepiej kilka przypadkowych słów.`}
-        name="password"
-        autoComplete="new-password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+      <NewPasswordFields
+        label={confirm ? "Hasło" : "Nowe hasło"}
+        password={password}
+        repeat={repeat}
+        onPassword={(v) => {
+          setPassword(v);
+          setError("");
+        }}
+        onRepeat={(v) => {
+          setRepeat(v);
+          setError("");
+        }}
       />
       <Alert>{error}</Alert>
       <Button type="submit" disabled={busy}>
