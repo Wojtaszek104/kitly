@@ -5,16 +5,24 @@ import { AccountTypePicker, type AccountType } from "@/components/auth/account-t
 import { CheckInbox } from "@/components/auth/check-inbox";
 import { GoogleButton } from "@/components/auth/google-button";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
+import { OfferNote } from "@/components/auth/offer-note";
 import { useCaptcha } from "@/components/auth/use-captcha";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { authError, newPasswordError } from "@/lib/auth";
+import type { FirstOffer } from "@/lib/first-offer";
 import { createClient } from "@/lib/supabase/client";
 
-type Props = { nick?: string; initialAccount?: AccountType; google: boolean; children: React.ReactNode };
+type Props = {
+  nick?: string;
+  offer?: FirstOffer;
+  initialAccount?: AccountType;
+  google: boolean;
+  children: React.ReactNode;
+};
 
-export function SignupForm({ nick, initialAccount = "creator", google, children }: Props) {
+export function SignupForm({ nick, offer, initialAccount = "creator", google, children }: Props) {
   const { captcha, getToken } = useCaptcha("signup");
   const [account, setAccount] = useState<AccountType>(initialAccount);
   const [email, setEmail] = useState("");
@@ -36,7 +44,7 @@ export function SignupForm({ nick, initialAccount = "creator", google, children 
         emailRedirectTo: `${window.location.origin}/auth/callback`,
         captchaToken: await getToken(),
         // Tylko podpowiedź dla następnego kroku. Rola powstaje dopiero w bazie.
-        data: { account, ...(nick && { nick }) },
+        data: { account, ...(nick && { nick }), ...(offer && { offer: offer.code, offer_price: offer.price }) },
       },
     });
     // Zajęty adres: Supabase nie zgłasza błędu i nie wysyła maila, tylko oddaje konto bez tożsamości.
@@ -64,6 +72,7 @@ export function SignupForm({ nick, initialAccount = "creator", google, children 
   return (
     <div className="rise flex flex-col gap-7">
       {children}
+      {offer && account === "creator" && <OfferNote offer={offer} />}
       <form onSubmit={submit} className="flex flex-col gap-4">
         <AccountTypePicker value={account} onChange={setAccount} />
         <Field label="Adres e-mail">
@@ -95,7 +104,13 @@ export function SignupForm({ nick, initialAccount = "creator", google, children 
           {status === "sending" ? "Zakładam konto…" : "Załóż konto"}
         </Button>
       </form>
-      {google && <GoogleButton nick={account === "creator" ? nick : undefined} account={account} />}
+      {google && (
+        <GoogleButton
+          nick={account === "creator" ? nick : undefined}
+          offer={account === "creator" ? offer : undefined}
+          account={account}
+        />
+      )}
     </div>
   );
 }

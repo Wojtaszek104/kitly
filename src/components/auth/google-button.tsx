@@ -5,10 +5,13 @@ import type { AccountType } from "@/components/auth/account-type-picker";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { authError } from "@/lib/auth";
+import { setOfferParams, type FirstOffer } from "@/lib/first-offer";
 import { createClient } from "@/lib/supabase/client";
 
+type Props = { nick?: string; offer?: FirstOffer; account?: AccountType };
+
 /** Jeden przycisk do logowania i rejestracji: przy pierwszym wejściu Supabase sam zakłada konto. */
-export function GoogleButton({ nick, account }: { nick?: string; account?: AccountType }) {
+export function GoogleButton({ nick, offer, account }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -17,6 +20,7 @@ export function GoogleButton({ nick, account }: { nick?: string; account?: Accou
     setError("");
     const back = new URL("/auth/callback", window.location.origin);
     if (nick) back.searchParams.set("nick", nick);
+    if (offer) setOfferParams(back.searchParams, offer);
     if (account === "company") back.searchParams.set("typ", "firma");
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
