@@ -52,4 +52,6 @@ Nowa funkcja w bazie dostępna bez logowania musi trafić na listę w `tests/db/
 
 E-mail i hasło albo Google. Nowy adres trzeba potwierdzić linkiem z maila. Gdy rejestrację powtórzono przed potwierdzeniem, po kliknięciu trzeba jeszcze raz wpisać hasło, bo Supabase zostawia to z pierwszej próby. Oba maile używają szablonu `supabase/templates/logowanie.html`.
 
+Logowanie, rejestracja i reset hasła mają captchę Cloudflare Turnstile. Klucz witryny jest w `src/components/auth/use-captcha.tsx`, a tajny tylko w Supabase (Authentication, Attack Protection). Captcha działa na domenach wpisanych w Cloudflare: briefkit.pl, dev i localhost.
+
 Przycisk Google pokazuje się sam po włączeniu Google w Supabase (Authentication, Sign In / Providers). Może to potrwać kilka minut.

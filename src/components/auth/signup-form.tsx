@@ -5,6 +5,7 @@ import { AccountTypePicker, type AccountType } from "@/components/auth/account-t
 import { CheckInbox } from "@/components/auth/check-inbox";
 import { GoogleButton } from "@/components/auth/google-button";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
+import { useCaptcha } from "@/components/auth/use-captcha";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -14,6 +15,7 @@ import { createClient } from "@/lib/supabase/client";
 type Props = { nick?: string; initialAccount?: AccountType; google: boolean; children: React.ReactNode };
 
 export function SignupForm({ nick, initialAccount = "creator", google, children }: Props) {
+  const { captcha, getToken } = useCaptcha("signup");
   const [account, setAccount] = useState<AccountType>(initialAccount);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,6 +34,7 @@ export function SignupForm({ nick, initialAccount = "creator", google, children 
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
+        captchaToken: await getToken(),
         // Tylko podpowiedź dla następnego kroku. Rola powstaje dopiero w bazie.
         data: { account, ...(nick && { nick }) },
       },
@@ -86,6 +89,7 @@ export function SignupForm({ nick, initialAccount = "creator", google, children 
             setError("");
           }}
         />
+        {captcha}
         <Alert>{error}</Alert>
         <Button type="submit" disabled={status === "sending"}>
           {status === "sending" ? "Zakładam konto…" : "Załóż konto"}
