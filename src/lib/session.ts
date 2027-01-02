@@ -47,9 +47,21 @@ export const requireCompany = cache(async () => {
   return { supabase, user, company };
 });
 
+/** Weryfikacja dwuetapowa: czy konto ma połączoną aplikację i czy w tej sesji podano już kod. */
+export const getSecondStep = cache(async () => {
+  const { supabase, user } = await requireUser();
+  const { data } = await supabase.auth.getClaims();
+  return {
+    factorId: user.factors?.find((f) => f.factor_type === "totp" && f.status === "verified")?.id,
+    passed: data?.claims.aal === "aal2",
+  };
+});
+
+/** Obsługa briefkit, zawsze po podaniu kodu z aplikacji. Baza sprawdza to samo w my_staff_role(). */
 export const requireStaff = cache(async () => {
   const { supabase, user, staff } = await getAccount();
   if (!staff) redirect("/app");
+  if (!(await getSecondStep()).passed) redirect("/weryfikacja");
   return { supabase, user, staff };
 });
 

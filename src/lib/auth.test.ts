@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authError, failedReturn, newPasswordError, repeatedSignup, returnError } from "./auth";
+import { afterSecondStep, authError, failedReturn, newPasswordError, repeatedSignup, returnError } from "./auth";
 
 describe("nowe hasło", () => {
   const check = (v: string) => newPasswordError(v, v);
@@ -66,4 +66,9 @@ describe("powtórzona rejestracja", () => {
   it("nie dotyczy kont z Google, które nie dostały maila", () => {
     expect(repeatedSignup({ created_at })).toBe(false);
   });
+});
+
+it("po kodzie z aplikacji można trafić tylko w znane miejsca", () => {
+  expect(afterSecondStep("haslo")).toBe("/nowe-haslo");
+  for (const next of [undefined, "https://zla.pl", "//zla.pl", ["haslo"]]) expect(afterSecondStep(next)).toBe("/admin");
 });
