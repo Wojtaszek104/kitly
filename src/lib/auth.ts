@@ -31,6 +31,10 @@ const MESSAGES: Record<string, string> = {
   user_already_exists: "Na ten adres jest już konto. Zaloguj się albo ustaw nowe hasło.",
   weak_password: "To hasło jest zbyt łatwe do odgadnięcia. Wymyśl inne.",
   same_password: "To Twoje obecne hasło. Wpisz inne.",
+  captcha_failed:
+    "Nie udało się sprawdzić, czy jesteś człowiekiem. Odśwież stronę, a jeśli to nie pomoże, wyłącz na niej blokadę reklam.",
+  mfa_verification_failed: "Ten kod nie pasuje. Poczekaj na następny i przepisz go od razu.",
+  mfa_challenge_expired: "Ten kod wygasł. Przepisz nowy.",
   user_banned: "To konto jest zablokowane. Napisz do nas, jeśli to pomyłka.",
 };
 const NEEDS_FRESH_LINK = [
@@ -45,6 +49,11 @@ export function authError(code: string | undefined, fallback = "Coś poszło nie
     return "Dla bezpieczeństwa wyloguj się i ustaw hasło przez „Nie pamiętam hasła” na stronie logowania.";
   }
   return (code && MESSAGES[code]) || fallback;
+}
+
+/** Dokąd po podaniu kodu z aplikacji. Stała lista, żeby adres nie mógł wyprowadzić na obcą stronę. */
+export function afterSecondStep(next: unknown) {
+  return next === "haslo" ? "/nowe-haslo" : "/admin";
 }
 
 /**

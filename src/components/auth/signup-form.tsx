@@ -6,6 +6,7 @@ import { CheckInbox } from "@/components/auth/check-inbox";
 import { GoogleButton } from "@/components/auth/google-button";
 import { NewPasswordFields } from "@/components/auth/new-password-fields";
 import { OfferNote } from "@/components/auth/offer-note";
+import { useCaptcha } from "@/components/auth/use-captcha";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -22,6 +23,7 @@ type Props = {
 };
 
 export function SignupForm({ nick, offer, initialAccount = "creator", google, children }: Props) {
+  const { captcha, getToken } = useCaptcha("signup");
   const [account, setAccount] = useState<AccountType>(initialAccount);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,6 +42,7 @@ export function SignupForm({ nick, offer, initialAccount = "creator", google, ch
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback`,
+        captchaToken: await getToken(),
         // Tylko podpowiedź dla następnego kroku. Rola powstaje dopiero w bazie.
         data: { account, ...(nick && { nick }), ...(offer && { offer: offer.code, offer_price: offer.price }) },
       },
@@ -95,6 +98,7 @@ export function SignupForm({ nick, offer, initialAccount = "creator", google, ch
             setError("");
           }}
         />
+        {captcha}
         <Alert>{error}</Alert>
         <Button type="submit" disabled={status === "sending"}>
           {status === "sending" ? "Zakładam konto…" : "Załóż konto"}
